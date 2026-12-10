@@ -25,6 +25,7 @@
       "properties": {
         "serviceSlug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
         "serviceLabel": { "type": "string", "maxLength": 80 },
+        "subCategory": { "type": "string", "maxLength": 80 },
         "title": { "type": "string", "maxLength": 140 },
         "summary": { "type": "string", "maxLength": 320 },
         "description": { "type": "string", "maxLength": 4000 },

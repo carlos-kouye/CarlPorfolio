@@ -6,6 +6,8 @@ import {
   Check,
   Database,
   Download,
+  Eye,
+  EyeOff,
   FileText,
   FolderKanban,
   Layers,
@@ -18,7 +20,6 @@ import {
   Plus,
   RefreshCw,
   ShieldAlert,
-  ShieldCheck,
   Sun,
   Tag,
   Trash2,
@@ -97,20 +98,26 @@ const MAX_AUTH_ATTEMPTS = 3;
 const LOCKOUT_DURATION_MS = 5 * 60 * 1000;
 
 export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps) {
-  const { user, authReady, isAdmin, authError, signInWithGoogle, signOutAdmin } = useAuth();
+  const {
+    authMode,
+    user,
+    authReady,
+    isAdmin,
+    authError,
+    clearAuthError,
+    signInWithEmailPassword,
+    signInWithGoogle,
+    signOutAdmin,
+  } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [loadingData, setLoadingData] = useState(false);
   const [bannerMsg, setBannerMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-  const [attemptCount, setAttemptCount] = useState<number>(() => {
-    try {
-      const raw = localStorage.getItem(AUTH_GUARD_KEY);
-      return raw ? JSON.parse(raw).attempts || 0 : 0;
-    } catch {
-      return 0;
-    }
-  });
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [submittingLogin, setSubmittingLogin] = useState(false);
   const [lockUntil, setLockUntil] = useState<number>(() => {
     try {
       const raw = localStorage.getItem(AUTH_GUARD_KEY);
@@ -177,7 +184,7 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
     } catch (err) {
       flashBanner(
         'err',
-        err instanceof Error ? err.message : 'Erreur lors du chargement des données Firestore.',
+        err instanceof Error ? err.message : 'Erreur lors du chargement des données.',
       );
     } finally {
       setLoadingData(false);
@@ -186,7 +193,6 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
 
   useEffect(() => {
     if (isAdmin) {
-      setAttemptCount(0);
       setLockUntil(0);
       try {
         localStorage.removeItem(AUTH_GUARD_KEY);
@@ -204,20 +210,19 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
   }, [lockUntil]);
 
   const registerFailedAttempt = useCallback(() => {
-    setAttemptCount((prev) => {
+    try {
+      const raw = localStorage.getItem(AUTH_GUARD_KEY);
+      const prev = raw ? Number(JSON.parse(raw).attempts || 0) : 0;
       const next = prev + 1;
       const nextLock = next >= MAX_AUTH_ATTEMPTS ? Date.now() + LOCKOUT_DURATION_MS : 0;
       if (nextLock) {
         setLockUntil(nextLock);
         setNowTs(Date.now());
       }
-      try {
-        localStorage.setItem(AUTH_GUARD_KEY, JSON.stringify({ attempts: next, lockUntil: nextLock }));
-      } catch {
-        // ignore storage errors
-      }
-      return next;
-    });
+      localStorage.setItem(AUTH_GUARD_KEY, JSON.stringify({ attempts: next, lockUntil: nextLock }));
+    } catch {
+      // ignore storage errors
+    }
   }, []);
 
   useEffect(() => {
@@ -234,13 +239,24 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
     await signInWithGoogle();
   };
 
+  const handleSupabaseLogin = async (e: FormEvent) => {
+    e.preventDefault();
+    if (isLockedOut || submittingLogin) return;
+    setSubmittingLogin(true);
+    const ok = await signInWithEmailPassword(loginEmail, loginPassword);
+    setSubmittingLogin(false);
+    if (!ok) {
+      registerFailedAttempt();
+    }
+  };
+
   const handleSeedDefault = async () => {
     setLoadingData(true);
     try {
       await seedInitialPortfolioData();
       await loadAllAdminData();
       await onRefreshPublicCatalog();
-      flashBanner('ok', 'Données initiales synchronisées dans Firestore avec succès.');
+      flashBanner('ok', 'Données initiales synchronisées avec succès.');
     } catch (err) {
       flashBanner(
         'err',
@@ -346,7 +362,7 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
       setEditingService(null);
       await loadAllAdminData();
       await onRefreshPublicCatalog();
-      flashBanner('ok', 'Service enregistré dans Firestore.');
+      flashBanner('ok', 'Service enregistré.');
     } catch {
       flashBanner('err', 'Erreur lors de l’enregistrement du service.');
     }
@@ -425,7 +441,7 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
       setEditingProject(null);
       await loadAllAdminData();
       await onRefreshPublicCatalog();
-      flashBanner('ok', 'Projet enregistré dans Firestore.');
+      flashBanner('ok', 'Projet enregistré.');
     } catch {
       flashBanner('err', 'Erreur lors de l’enregistrement du projet.');
     }
@@ -469,7 +485,7 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
       setEditingArticle(null);
       await loadAllAdminData();
       await onRefreshPublicCatalog();
-      flashBanner('ok', 'Article enregistré dans Firestore.');
+      flashBanner('ok', 'Article enregistré.');
     } catch {
       flashBanner('err', 'Erreur lors de l’enregistrement de l’article.');
     }
@@ -589,16 +605,7 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
               {OWNER_PROFILE.name}
             </h1>
             <p className="text-xs font-medium text-[#7c3aed] dark:text-[#9d7bff] mt-0.5">
-              Administrateur · Espace privé
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f9f8f6] dark:bg-[#0e0e1d] p-3.5 mb-5 text-left flex items-start gap-2.5">
-            <ShieldCheck className="w-4 h-4 text-[#7c3aed] dark:text-[#9d7bff] shrink-0 mt-0.5" />
-            <p className="text-[11px] leading-relaxed text-[#566070] dark:text-[#9aa7bd]">
-              Accès protégé par vérification Google et règles serveur Firebase : seul le compte
-              autorisé <strong>{OWNER_PROFILE.email}</strong> peut ouvrir ce panneau (blocage
-              automatique après {MAX_AUTH_ATTEMPTS} tentatives non autorisées).
+              Espace privé
             </p>
           </div>
 
@@ -606,35 +613,87 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
             <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-600 dark:text-red-400 space-y-1">
               <p className="font-semibold inline-flex items-center gap-1.5">
                 <Lock className="w-4 h-4" />
-                Trop de tentatives non autorisées
+                Accès temporairement indisponible
               </p>
-              <p>
-                Nouvel essai possible dans{' '}
-                <span className="font-mono-nums font-bold">
-                  {Math.floor(lockSecondsLeft / 60)}m {String(lockSecondsLeft % 60).padStart(2, '0')}s
-                </span>
-                .
-              </p>
+              <p>Veuillez réessayer ultérieurement.</p>
             </div>
+          ) : authMode === 'supabase' ? (
+            <form onSubmit={handleSupabaseLogin} className="space-y-3.5 text-left">
+              <div>
+                <label className="block text-xs font-semibold text-[#141a26] dark:text-[#f1f5f9] mb-1.5">
+                  Adresse e-mail
+                </label>
+                <input
+                  type="email"
+                  required
+                  autoComplete="username"
+                  value={loginEmail}
+                  onChange={(e) => {
+                    setLoginEmail(e.target.value);
+                    if (authError) clearAuthError();
+                  }}
+                  placeholder="Votre adresse e-mail"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f9f8f6] dark:bg-[#0e0e1d] text-sm text-[#141a26] dark:text-[#f1f5f9] focus:outline-none focus:border-[#6d4aff] dark:focus:border-[#a07cff]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#141a26] dark:text-[#f1f5f9] mb-1.5">
+                  Mot de passe
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    value={loginPassword}
+                    onChange={(e) => {
+                      setLoginPassword(e.target.value);
+                      if (authError) clearAuthError();
+                    }}
+                    placeholder="••••••••"
+                    className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f9f8f6] dark:bg-[#0e0e1d] text-sm text-[#141a26] dark:text-[#f1f5f9] focus:outline-none focus:border-[#6d4aff] dark:focus:border-[#a07cff]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Masquer' : 'Afficher'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-white cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {authError && (
+                <p className="text-xs text-red-600 dark:text-red-400 text-center pt-1">
+                  {authError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={submittingLogin}
+                className="w-full py-3 px-5 rounded-xl bg-[#6d4aff] hover:bg-[#5b38f0] dark:bg-[#a07cff] dark:hover:bg-[#b294ff] text-white dark:text-[#0a0a14] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+              >
+                <Lock className="w-4 h-4" />
+                {submittingLogin ? 'Connexion...' : 'Se connecter'}
+              </button>
+            </form>
           ) : (
-            <button
-              type="button"
-              onClick={handleProtectedGoogleLogin}
-              className="w-full py-3 px-5 rounded-xl bg-[#6d4aff] hover:bg-[#5b38f0] dark:bg-[#a07cff] dark:hover:bg-[#b294ff] text-white dark:text-[#0a0a14] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              <LogIn className="w-4 h-4" />
-              Continuer avec Google ({OWNER_PROFILE.name})
-            </button>
-          )}
-
-          {attemptCount > 0 && !isLockedOut && (
-            <p className="mt-3 text-[11px] text-[#c8820a] dark:text-[#f5b042]">
-              Tentative(s) non autorisée(s) : {attemptCount}/{MAX_AUTH_ATTEMPTS}
-            </p>
-          )}
-
-          {authError && (
-            <p className="mt-3 text-xs text-red-600 dark:text-red-400">{authError}</p>
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={handleProtectedGoogleLogin}
+                className="w-full py-3 px-5 rounded-xl bg-[#6d4aff] hover:bg-[#5b38f0] dark:bg-[#a07cff] dark:hover:bg-[#b294ff] text-white dark:text-[#0a0a14] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <LogIn className="w-4 h-4" />
+                Se connecter avec Google
+              </button>
+              {authError && (
+                <p className="text-xs text-red-600 dark:text-red-400">{authError}</p>
+              )}
+            </div>
           )}
 
           <button
@@ -643,7 +702,7 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
             className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9] cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Retour au portfolio public
+            Retour au portfolio
           </button>
         </div>
       </div>
@@ -661,15 +720,8 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
           <h1 className="font-display text-xl font-bold text-[#141a26] dark:text-[#f1f5f9] mb-2">
             Accès refusé
           </h1>
-          <p className="text-sm text-[#566070] dark:text-[#9aa7bd] mb-4">
-            Le compte <span className="font-semibold">{user.email}</span> n’est pas autorisé à
-            administrer ce portfolio. Seul <strong>{OWNER_PROFILE.email}</strong> dispose des droits
-            serveur.
-          </p>
-          <p className="text-xs text-[#c8820a] dark:text-[#f5b042] mb-6">
-            {isLockedOut
-              ? `Verrouillage temporaire actif (${Math.floor(lockSecondsLeft / 60)}m ${String(lockSecondsLeft % 60).padStart(2, '0')}s).`
-              : `Alerte sécurité : ${Math.min(attemptCount, MAX_AUTH_ATTEMPTS)}/${MAX_AUTH_ATTEMPTS} tentative(s).`}
+          <p className="text-sm text-[#566070] dark:text-[#9aa7bd] mb-6">
+            Ce compte ne dispose pas des autorisations requises.
           </p>
           <div className="flex flex-col gap-3">
             <button
@@ -677,7 +729,7 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
               onClick={signOutAdmin}
               className="w-full py-2.5 px-4 rounded-xl bg-[#6d4aff] dark:bg-[#a07cff] text-white dark:text-[#0a0a14] text-sm font-semibold cursor-pointer"
             >
-              Déconnecter ce compte
+              Déconnecter
             </button>
             <button
               type="button"
@@ -803,7 +855,7 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
               {navItems.find((n) => n.id === activeTab)?.label}
             </h1>
             <p className="text-xs text-[#566070] dark:text-[#9aa7bd]">
-              Administration Firebase Firestore en temps réel
+              Administration {authMode === 'supabase' ? 'Supabase' : 'Firebase'} en temps réel
             </p>
           </div>
 
@@ -1819,6 +1871,7 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
                       className="w-full px-3 py-2 rounded-lg border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f6f4ef] dark:bg-[#0e0e1d]"
                     >
                       <option value="web">Développement web</option>
+                      <option value="app-seo">Applications Mobiles & SEO</option>
                       <option value="tunnel">Tunnels de vente</option>
                       <option value="design">Design + IA</option>
                       <option value="formations">Formations & Produits</option>

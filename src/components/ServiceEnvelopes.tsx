@@ -89,7 +89,7 @@ export function ServiceEnvelopes({
             {services.map((svc, idx) => {
               const svcProjects = projectsByService.get(svc.slug) || [];
               const previewItems = svcProjects.slice(0, 3);
-              const isHighlighted = idx === 1;
+              const isHighlighted = idx === 0;
 
               return (
                 <button
@@ -238,7 +238,7 @@ export function ServiceEnvelopes({
                       aria-hidden="true"
                       className={`absolute -bottom-2 -right-2 z-30 w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-105 ${
                         isHighlighted
-                          ? 'bg-[#f5b042] text-[#0d0d14] ring-[6px] ring-[#662bd4] shadow-lg'
+                          ? 'bg-[#9d7bff] text-white ring-[6px] ring-[#5b21b6] shadow-lg'
                           : 'bg-[#0d0d14] dark:bg-[#262636] text-white group-hover:bg-[#7c3aed] dark:group-hover:bg-[#9d7bff] dark:group-hover:text-[#09090d] ring-[6px] ring-white dark:ring-[#15151f] shadow-md'
                       }`}
                     >

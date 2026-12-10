@@ -62,9 +62,10 @@ service cloud.firestore {
 
     function isValidProject(data) {
       return data.keys().hasAll(['serviceSlug', 'serviceLabel', 'title', 'summary'])
-        && data.keys().hasOnly(['serviceSlug', 'serviceLabel', 'title', 'summary', 'description', 'client', 'date', 'duration', 'technologies', 'challenges', 'results', 'imageUrl', 'liveUrl', 'featured', 'updatedAt'])
+        && data.keys().hasOnly(['serviceSlug', 'serviceLabel', 'subCategory', 'title', 'summary', 'description', 'client', 'date', 'duration', 'technologies', 'challenges', 'results', 'imageUrl', 'liveUrl', 'featured', 'updatedAt'])
         && data.serviceSlug is string && data.serviceSlug.size() >= 2 && data.serviceSlug.size() <= 64 && data.serviceSlug.matches('^[a-z0-9\\-]+$')
         && isNonEmptyString(data.serviceLabel, 80)
+        && (!('subCategory' in data) || isOptionalString(data.subCategory, 80))
         && isNonEmptyString(data.title, 140)
         && isNonEmptyString(data.summary, 320)
         && (!('description' in data) || isOptionalString(data.description, 4000))
@@ -157,7 +158,7 @@ service cloud.firestore {
       allow list: if true;
       allow create: if isAdmin() && isValidId(projectId) && isValidProject(incoming());
       allow update: if isAdmin() && isValidId(projectId) && isValidProject(incoming())
-        && incoming().diff(existing()).affectedKeys().hasOnly(['serviceSlug', 'serviceLabel', 'title', 'summary', 'description', 'client', 'date', 'duration', 'technologies', 'challenges', 'results', 'imageUrl', 'liveUrl', 'featured', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['serviceSlug', 'serviceLabel', 'subCategory', 'title', 'summary', 'description', 'client', 'date', 'duration', 'technologies', 'challenges', 'results', 'imageUrl', 'liveUrl', 'featured', 'updatedAt']);
       allow delete: if isAdmin() && isValidId(projectId);
     }
 

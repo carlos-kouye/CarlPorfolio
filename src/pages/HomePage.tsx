@@ -417,7 +417,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
               >
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-5">
-                    <span className="font-display text-3xl font-extrabold font-mono-nums leading-none text-[#c8820a] dark:text-[#f5b042]">
+                    <span className="font-display text-3xl font-extrabold font-mono-nums leading-none text-[#0d0d14]/15 dark:text-white/15">
                       0{idx + 1}.
                     </span>
                     <div className="w-12 h-12 rounded-xl bg-[#7c3aed]/10 dark:bg-[#9d7bff]/15 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#9d7bff] flex items-center justify-center shrink-0">
