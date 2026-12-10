@@ -1,4 +1,4 @@
-import { Globe, Layers, MonitorCog, Rocket, ShieldCheck, WandSparkles } from 'lucide-react';
+import { Bot, Globe, Layers, MonitorCog, Rocket, ShieldCheck, Smartphone, WandSparkles } from 'lucide-react';
 
 export function ServiceIcon({ name, className = 'w-5 h-5' }: { name: string; className?: string }) {
   switch (name) {
@@ -43,6 +43,10 @@ export function ServiceIcon({ name, className = 'w-5 h-5' }: { name: string; cla
       return <WandSparkles className={className} />;
     case 'wrench':
       return <MonitorCog className={className} />;
+    case 'smartphone':
+      return <Smartphone className={className} />;
+    case 'bot':
+      return <Bot className={className} />;
     case 'globe':
       return <Globe className={className} />;
     case 'layers':

@@ -377,6 +377,7 @@ export async function saveProjectItem(item: ProjectItem): Promise<void> {
     await setDoc(doc(db, 'projects', id), {
       serviceSlug: item.serviceSlug.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 64),
       serviceLabel: item.serviceLabel.trim().slice(0, 80),
+      subCategory: (item.subCategory || '').trim().slice(0, 80),
       title: item.title.trim().slice(0, 140),
       summary: item.summary.trim().slice(0, 320),
       description: (item.description || item.summary).trim().slice(0, 4000),

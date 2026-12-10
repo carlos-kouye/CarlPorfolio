@@ -9,6 +9,7 @@ import {
   FileText,
   FolderKanban,
   Layers,
+  Lock,
   LogIn,
   LogOut,
   Mail,
@@ -17,6 +18,7 @@ import {
   Plus,
   RefreshCw,
   ShieldAlert,
+  ShieldCheck,
   Sun,
   Tag,
   Trash2,
@@ -25,9 +27,12 @@ import {
 } from 'lucide-react';
 import {
   DESIGN_AI_IMG,
+  DESIGN_SUBCATEGORIES,
   ECOMMERCE_IMG,
   FUNNEL_IMG,
+  HERO_PORTRAIT_IMG,
   MAINTENANCE_IMG,
+  OWNER_PROFILE,
   WORKSPACE_IMG,
 } from '../data/defaultData';
 import { useAuth } from '../context/AuthContext';
@@ -86,7 +91,10 @@ const IMAGE_PRESETS = [
   { label: 'Studio Workspace', url: WORKSPACE_IMG },
 ];
 
-const SERVICE_ICONS = ['code', 'funnel', 'sparkles', 'wrench', 'globe', 'layers', 'rocket', 'shield'];
+const SERVICE_ICONS = ['code', 'funnel', 'sparkles', 'wrench', 'smartphone', 'bot', 'globe', 'layers', 'rocket', 'shield'];
+const AUTH_GUARD_KEY = 'carlos_admin_auth_guard_v1';
+const MAX_AUTH_ATTEMPTS = 3;
+const LOCKOUT_DURATION_MS = 5 * 60 * 1000;
 
 export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps) {
   const { user, authReady, isAdmin, authError, signInWithGoogle, signOutAdmin } = useAuth();
@@ -95,6 +103,23 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [loadingData, setLoadingData] = useState(false);
   const [bannerMsg, setBannerMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [attemptCount, setAttemptCount] = useState<number>(() => {
+    try {
+      const raw = localStorage.getItem(AUTH_GUARD_KEY);
+      return raw ? JSON.parse(raw).attempts || 0 : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [lockUntil, setLockUntil] = useState<number>(() => {
+    try {
+      const raw = localStorage.getItem(AUTH_GUARD_KEY);
+      return raw ? JSON.parse(raw).lockUntil || 0 : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [nowTs, setNowTs] = useState<number>(() => Date.now());
 
   const [visits, setVisits] = useState<SiteVisitItem[]>([]);
   const [messages, setMessages] = useState<ContactMessageItem[]>([]);
@@ -161,9 +186,53 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
 
   useEffect(() => {
     if (isAdmin) {
+      setAttemptCount(0);
+      setLockUntil(0);
+      try {
+        localStorage.removeItem(AUTH_GUARD_KEY);
+      } catch {
+        // ignore storage errors
+      }
       loadAllAdminData();
     }
   }, [isAdmin, loadAllAdminData]);
+
+  useEffect(() => {
+    if (lockUntil <= Date.now()) return;
+    const timer = window.setInterval(() => setNowTs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [lockUntil]);
+
+  const registerFailedAttempt = useCallback(() => {
+    setAttemptCount((prev) => {
+      const next = prev + 1;
+      const nextLock = next >= MAX_AUTH_ATTEMPTS ? Date.now() + LOCKOUT_DURATION_MS : 0;
+      if (nextLock) {
+        setLockUntil(nextLock);
+        setNowTs(Date.now());
+      }
+      try {
+        localStorage.setItem(AUTH_GUARD_KEY, JSON.stringify({ attempts: next, lockUntil: nextLock }));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (authReady && user && !isAdmin) {
+      registerFailedAttempt();
+    }
+  }, [authReady, user, isAdmin, registerFailedAttempt]);
+
+  const lockSecondsLeft = Math.max(0, Math.ceil((lockUntil - nowTs) / 1000));
+  const isLockedOut = lockSecondsLeft > 0;
+
+  const handleProtectedGoogleLogin = async () => {
+    if (isLockedOut) return;
+    await signInWithGoogle();
+  };
 
   const handleSeedDefault = async () => {
     setLoadingData(true);
@@ -505,30 +574,67 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
   // Not signed in
   if (!user) {
     return (
-      <div className="min-h-[80vh] flex items-center justify-center px-4 py-16">
-        <div className="max-w-md w-full rounded-2xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#13131f] p-8 text-center">
-          <div className="w-12 h-12 rounded-xl bg-[#6d4aff]/10 dark:bg-[#a07cff]/15 text-[#6d4aff] dark:text-[#a07cff] flex items-center justify-center mx-auto mb-5">
-            <Layers className="w-6 h-6" />
+      <div className="min-h-[85vh] flex items-center justify-center px-4 py-16">
+        <div className="max-w-md w-full rounded-2xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#13131f] p-8 text-center shadow-sm">
+          {/* Profil Carlos Kouye (photo + nom avant connexion) */}
+          <div className="flex flex-col items-center mb-6 pb-6 border-b border-[#e0dbcf] dark:border-[#2a2a4a]">
+            <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-[#7c3aed] dark:border-[#9d7bff] bg-[#f5f3ff] dark:bg-[#1b1830] shadow-md mb-3">
+              <img
+                src={HERO_PORTRAIT_IMG}
+                alt={OWNER_PROFILE.name}
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+            <h1 className="font-display text-xl font-extrabold text-[#141a26] dark:text-[#f1f5f9]">
+              {OWNER_PROFILE.name}
+            </h1>
+            <p className="text-xs font-medium text-[#7c3aed] dark:text-[#9d7bff] mt-0.5">
+              Administrateur · Espace privé
+            </p>
           </div>
-          <h1 className="font-display text-2xl font-bold text-[#141a26] dark:text-[#f1f5f9] mb-2">
-            Espace Administration
-          </h1>
-          <p className="text-sm text-[#566070] dark:text-[#9aa7bd] mb-6">
-            Connectez-vous avec votre compte Google administrateur pour consulter les statistiques,
-            lire vos messages et gérer le contenu du portfolio.
-          </p>
 
-          <button
-            type="button"
-            onClick={signInWithGoogle}
-            className="w-full py-3 px-5 rounded-xl bg-[#6d4aff] hover:bg-[#5b38f0] dark:bg-[#a07cff] dark:hover:bg-[#b294ff] text-white dark:text-[#0a0a14] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-          >
-            <LogIn className="w-4 h-4" />
-            Se connecter avec Google
-          </button>
+          <div className="rounded-xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f9f8f6] dark:bg-[#0e0e1d] p-3.5 mb-5 text-left flex items-start gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-[#7c3aed] dark:text-[#9d7bff] shrink-0 mt-0.5" />
+            <p className="text-[11px] leading-relaxed text-[#566070] dark:text-[#9aa7bd]">
+              Accès protégé par vérification Google et règles serveur Firebase : seul le compte
+              autorisé <strong>{OWNER_PROFILE.email}</strong> peut ouvrir ce panneau (blocage
+              automatique après {MAX_AUTH_ATTEMPTS} tentatives non autorisées).
+            </p>
+          </div>
+
+          {isLockedOut ? (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-600 dark:text-red-400 space-y-1">
+              <p className="font-semibold inline-flex items-center gap-1.5">
+                <Lock className="w-4 h-4" />
+                Trop de tentatives non autorisées
+              </p>
+              <p>
+                Nouvel essai possible dans{' '}
+                <span className="font-mono-nums font-bold">
+                  {Math.floor(lockSecondsLeft / 60)}m {String(lockSecondsLeft % 60).padStart(2, '0')}s
+                </span>
+                .
+              </p>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleProtectedGoogleLogin}
+              className="w-full py-3 px-5 rounded-xl bg-[#6d4aff] hover:bg-[#5b38f0] dark:bg-[#a07cff] dark:hover:bg-[#b294ff] text-white dark:text-[#0a0a14] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <LogIn className="w-4 h-4" />
+              Continuer avec Google ({OWNER_PROFILE.name})
+            </button>
+          )}
+
+          {attemptCount > 0 && !isLockedOut && (
+            <p className="mt-3 text-[11px] text-[#c8820a] dark:text-[#f5b042]">
+              Tentative(s) non autorisée(s) : {attemptCount}/{MAX_AUTH_ATTEMPTS}
+            </p>
+          )}
 
           {authError && (
-            <p className="mt-4 text-xs text-red-600 dark:text-red-400">{authError}</p>
+            <p className="mt-3 text-xs text-red-600 dark:text-red-400">{authError}</p>
           )}
 
           <button
@@ -547,17 +653,23 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
   // Signed in with wrong account
   if (!isAdmin) {
     return (
-      <div className="min-h-[80vh] flex items-center justify-center px-4 py-16">
+      <div className="min-h-[85vh] flex items-center justify-center px-4 py-16">
         <div className="max-w-md w-full rounded-2xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#13131f] p-8 text-center">
           <div className="w-12 h-12 rounded-xl bg-red-500/10 text-red-500 flex items-center justify-center mx-auto mb-4">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <h1 className="font-display text-xl font-bold text-[#141a26] dark:text-[#f1f5f9] mb-2">
-            Accès non autorisé
+            Accès refusé
           </h1>
-          <p className="text-sm text-[#566070] dark:text-[#9aa7bd] mb-6">
+          <p className="text-sm text-[#566070] dark:text-[#9aa7bd] mb-4">
             Le compte <span className="font-semibold">{user.email}</span> n’est pas autorisé à
-            administrer ce portfolio. Connectez-vous avec <strong>kouyecarlos@gmail.com</strong>.
+            administrer ce portfolio. Seul <strong>{OWNER_PROFILE.email}</strong> dispose des droits
+            serveur.
+          </p>
+          <p className="text-xs text-[#c8820a] dark:text-[#f5b042] mb-6">
+            {isLockedOut
+              ? `Verrouillage temporaire actif (${Math.floor(lockSecondsLeft / 60)}m ${String(lockSecondsLeft % 60).padStart(2, '0')}s).`
+              : `Alerte sécurité : ${Math.min(attemptCount, MAX_AUTH_ATTEMPTS)}/${MAX_AUTH_ATTEMPTS} tentative(s).`}
           </p>
           <div className="flex flex-col gap-3">
             <button
@@ -565,7 +677,7 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
               onClick={signOutAdmin}
               className="w-full py-2.5 px-4 rounded-xl bg-[#6d4aff] dark:bg-[#a07cff] text-white dark:text-[#0a0a14] text-sm font-semibold cursor-pointer"
             >
-              Changer de compte Google
+              Déconnecter ce compte
             </button>
             <button
               type="button"
@@ -595,6 +707,25 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
       {/* Sidebar */}
       <aside className="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#13131f] p-4 flex flex-col justify-between gap-4">
         <div>
+          {/* Profil Carlos en haut du panneau gauche */}
+          <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#f9f8f6] dark:bg-[#0e0e1d] border border-[#e0dbcf] dark:border-[#2a2a4a] mb-3">
+            <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-[#7c3aed] dark:border-[#9d7bff] bg-[#f5f3ff] dark:bg-[#1b1830] shrink-0">
+              <img
+                src={HERO_PORTRAIT_IMG}
+                alt={OWNER_PROFILE.name}
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+            <div className="min-w-0">
+              <p className="font-display text-sm font-bold text-[#141a26] dark:text-[#f1f5f9] truncate">
+                {user.displayName || OWNER_PROFILE.name}
+              </p>
+              <p className="text-[11px] font-medium text-[#7c3aed] dark:text-[#9d7bff] truncate">
+                Admin Portfolio
+              </p>
+            </div>
+          </div>
+
           <div className="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-[#e0dbcf] dark:border-[#2a2a4a]">
             <button
               type="button"
@@ -651,12 +782,7 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
         </div>
 
         <div className="pt-4 border-t border-[#e0dbcf] dark:border-[#2a2a4a] space-y-2.5">
-          <div className="px-2">
-            <p className="text-xs font-semibold text-[#141a26] dark:text-[#f1f5f9] truncate">
-              {user.displayName || 'Carlos Kouye'}
-            </p>
-            <p className="text-[11px] text-[#566070] dark:text-[#9aa7bd] truncate">{user.email}</p>
-          </div>
+          <p className="px-2 text-[11px] text-[#566070] dark:text-[#9aa7bd] truncate">{user.email}</p>
           <button
             type="button"
             onClick={signOutAdmin}
@@ -1016,6 +1142,33 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
                         </option>
                       ))}
                     </select>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block font-semibold mb-1">
+                      Sous-catégorie (utile pour Design : Affiches, Social Media, Shooting IA...)
+                    </label>
+                    <input
+                      value={editingProject.subCategory || ''}
+                      onChange={(e) =>
+                        setEditingProject({ ...editingProject, subCategory: e.target.value })
+                      }
+                      placeholder="Ex. Affiches publicitaires & promo"
+                      className="w-full px-3 py-2 rounded-lg border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f6f4ef] dark:bg-[#0e0e1d] mb-1.5"
+                    />
+                    <div className="flex flex-wrap gap-1.5">
+                      {DESIGN_SUBCATEGORIES.map((sub) => (
+                        <button
+                          key={sub}
+                          type="button"
+                          onClick={() =>
+                            setEditingProject({ ...editingProject, subCategory: sub })
+                          }
+                          className="px-2.5 py-1 rounded border border-[#e0dbcf] dark:border-[#2a2a4a] text-[11px] hover:border-[#6d4aff] dark:hover:border-[#a07cff] cursor-pointer"
+                        >
+                          {sub}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                   <div>
                     <label className="block font-semibold mb-1">Client</label>

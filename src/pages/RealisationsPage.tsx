@@ -56,6 +56,7 @@ export function RealisationsPage({
         proj.summary,
         proj.client,
         proj.serviceLabel,
+        proj.subCategory || '',
         ...proj.technologies,
       ]
         .join(' ')
@@ -225,7 +226,9 @@ export function RealisationsPage({
                       <div>
                         <div className="flex items-center justify-between gap-2 text-xs font-mono-nums text-[#525866] dark:text-[#9ca3af] mb-2">
                           <span className="text-[#7c3aed] dark:text-[#9d7bff] font-semibold truncate">
-                            {proj.serviceLabel}
+                            {proj.subCategory
+                              ? `${proj.serviceLabel} · ${proj.subCategory}`
+                              : proj.serviceLabel}
                           </span>
                           <span className="shrink-0">{proj.date}</span>
                         </div>

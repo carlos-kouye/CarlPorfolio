@@ -35,6 +35,7 @@ export interface ProjectItem {
   id: string;
   serviceSlug: string;
   serviceLabel: string;
+  subCategory?: string;
   title: string;
   summary: string;
   description: string;
@@ -71,7 +72,7 @@ export interface OfferFeature {
 
 export interface OfferItem {
   id: string;
-  category: 'web' | 'tunnel' | 'design' | 'formations';
+  category: 'web' | 'tunnel' | 'design' | 'formations' | 'app-seo';
   tier: string;
   title: string;
   price: string;

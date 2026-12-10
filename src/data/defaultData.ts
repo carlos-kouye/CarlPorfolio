@@ -122,8 +122,29 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     visible: true,
   },
   {
-    id: 'svc-funnel',
+    id: 'svc-mobile',
     order: 2,
+    slug: 'applications-mobiles',
+    title: 'Applications Mobiles',
+    shortDesc:
+      'Applications mobiles Android & iOS rapides et intuitives (React Native, Flutter, PWA), pensées pour fidéliser vos utilisateurs.',
+    fullDesc:
+      "Conception et développement d'applications mobiles ergonomiques sur Android et iOS : réservation en ligne, suivi client, notifications push, paiement Mobile Money et synchronisation temps réel avec votre tableau de bord.",
+    icon: 'smartphone',
+    features: [
+      'Applications Android & iOS (React Native / Flutter)',
+      'Applications web progressives (PWA installables)',
+      'Interfaces mobiles ergonomiques UI/UX',
+      'Authentification & espace client sécurisé',
+      'Notifications push & synchronisation cloud',
+      'Publication & maintenance applicative',
+    ],
+    technologies: ['React Native', 'Flutter', 'TypeScript', 'Firebase / Supabase'],
+    visible: true,
+  },
+  {
+    id: 'svc-funnel',
+    order: 3,
     slug: 'funnel-building',
     title: 'Funnel Building & automatisation',
     shortDesc:
@@ -144,7 +165,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
   },
   {
     id: 'svc-design-ia',
-    order: 3,
+    order: 4,
     slug: 'design-ia',
     title: 'Design & IA',
     shortDesc:
@@ -164,8 +185,29 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     visible: true,
   },
   {
+    id: 'svc-ia-auto',
+    order: 5,
+    slug: 'ia-automatisation',
+    title: 'IA & Automatisation',
+    shortDesc:
+      'Assistants IA sur mesure (WhatsApp, site web) et automatisation de vos tâches répétitives pour gagner des heures chaque semaine.',
+    fullDesc:
+      "Intégration concrète de l'intelligence artificielle dans votre activité : chatbots intelligents qui qualifient vos prospects 24h/24, automatisation de devis, facturation et relances clients via n8n, Make et API IA.",
+    icon: 'bot',
+    features: [
+      'Assistants & chatbots IA (Site web & WhatsApp)',
+      'Automatisation de workflows (Make, n8n, Zapier)',
+      'Génération automatique de devis & e-mails',
+      'Connexion CRM, Google Sheets & bases de données',
+      'Outils internes boostés par IA',
+      'Formation prise en main pour votre équipe',
+    ],
+    technologies: ['API IA', 'n8n / Make', 'WhatsApp API', 'Automatisation'],
+    visible: true,
+  },
+  {
     id: 'svc-maintenance',
-    order: 4,
+    order: 6,
     slug: 'maintenance',
     title: 'Maintenance & support informatique',
     shortDesc:
@@ -185,6 +227,13 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     visible: true,
   },
 ];
+
+export const DESIGN_SUBCATEGORIES = [
+  'Affiches publicitaires & promo',
+  'Social Media & Identité',
+  'Shooting Photo IA',
+  'UI/UX Design',
+] as const;
 
 export const DEFAULT_PROJECTS: ProjectItem[] = [
   {
@@ -308,29 +357,88 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     featured: false,
   },
   {
-    id: 'proj-affiches-ia',
+    id: 'proj-affiches-promo',
     serviceSlug: 'design-ia',
     serviceLabel: 'Design & IA',
-    title: 'Identité visuelle, affiches & Shooting IA',
+    subCategory: 'Affiches publicitaires & promo',
+    title: 'Affiches publicitaires & campagnes promotionnelles',
     summary:
-      "Campagne complète de visuels publicitaires, direction artistique et portraits studio générés par IA et retouchés.",
+      'Création d’affiches commerciales, flyers événementiels et visuels promotionnels haute lisibilité pour convertir sur WhatsApp et Meta Ads.',
     description:
-      "Production d'une série d'affiches, carrousels Instagram/Facebook et packshots produits combinant IA générative et retouche de précision sur Photoshop pour renforcer la crédibilité de marque.",
-    client: 'Marques & Créateurs',
-    date: 'Février 2025',
-    duration: '3 jours',
-    technologies: ['Photoshop', 'Canva', 'Figma', 'IA Générative'],
+      'Conception de séries d’affiches publicitaires et promotionnelles avec hiérarchie typographique claire, mise en valeur du produit/service et déclinaison aux formats WhatsApp Status, Instagram et impression.',
+    client: 'Commerces & Événements — Bénin',
+    date: 'Mars 2025',
+    duration: '48h',
+    technologies: ['Photoshop', 'Canva', 'Direction artistique'],
     challenges: [
       {
-        challenge: 'Obtenir des visuels cohérents dignes d’un studio photo sans budget shooting lourd.',
+        challenge: 'Rendre une offre dense lisible en moins de 3 secondes sur un fil d’actualité mobile.',
         solution:
-          'Pipeline créatif combinant prompts calibrés, harmonisation colorimétrique et typographie éditoriale.',
+          'Contraste typographique fort, point focal unique et appel à l’action direct.',
       },
     ],
     results: [
-      { value: '15+', label: 'Visuels livrés HD' },
+      { value: '20+', label: 'Affiches livrées' },
+      { value: '48h', label: 'Délai moyen' },
+      { value: '2.8x', label: 'Clics campagnes Ads' },
+    ],
+    imageUrl: DESIGN_AI_IMG,
+    featured: true,
+  },
+  {
+    id: 'proj-social-identite',
+    serviceSlug: 'design-ia',
+    serviceLabel: 'Design & IA',
+    subCategory: 'Social Media & Identité',
+    title: 'Social Media Design, bannières & identité de profil',
+    summary:
+      'Habillage complet de réseaux sociaux : bannières Facebook/LinkedIn/YouTube, photos de profil cohérentes et templates de posts.',
+    description:
+      'Refonte complète de la présence visuelle sur les réseaux sociaux : création de couvertures et bannières sur mesure, photos de profil professionnelles harmonisées et kit de carrousels réutilisables.',
+    client: 'Entrepreneurs & Marques personnelles',
+    date: 'Février 2025',
+    duration: '4 jours',
+    technologies: ['Figma', 'Canva', 'Photoshop', 'Social Media Design'],
+    challenges: [
+      {
+        challenge: 'Harmoniser l’image d’une marque entre LinkedIn, Facebook, WhatsApp Business et Instagram.',
+        solution:
+          'Système de bannières multi-formats, palette fixe et gabarits de carrousels cohérents.',
+      },
+    ],
+    results: [
+      { value: '4', label: 'Réseaux unifiés' },
+      { value: '12', label: 'Templates réutilisables' },
+      { value: '+180%', label: 'Crédibilité perçue' },
+    ],
+    imageUrl: WORKSPACE_IMG,
+    featured: true,
+  },
+  {
+    id: 'proj-affiches-ia',
+    serviceSlug: 'design-ia',
+    serviceLabel: 'Design & IA',
+    subCategory: 'Shooting Photo IA',
+    title: 'Shooting Photo IA & portraits professionnels',
+    summary:
+      'Photos professionnelles de dirigeants, créateurs et packshots produits générés par IA et retouchés avec rendu studio réaliste.',
+    description:
+      'Production de shootings photo professionnels assistés par IA générative puis finalisés sous Photoshop : éclairage studio maîtrisé, respect fidèle des traits du visage et mise en scène produit premium.',
+    client: 'Dirigeants & Boutiques en ligne',
+    date: 'Février 2025',
+    duration: '3 jours',
+    technologies: ['IA Générative', 'Photoshop', 'Retouche Studio'],
+    challenges: [
+      {
+        challenge: 'Obtenir des photos corporate dignes d’un studio photo sans logistique lourde.',
+        solution:
+          'Pipeline IA calibré avec préservation de l’identité réelle et étalonnage colorimétrique manuel.',
+      },
+    ],
+    results: [
+      { value: '15+', label: 'Photos HD livrées' },
       { value: '72h', label: 'Délai de création' },
-      { value: '2.4x', label: 'Engagement social' },
+      { value: '2.4x', label: 'Engagement profil' },
     ],
     imageUrl: DESIGN_AI_IMG,
     featured: true,
@@ -339,6 +447,7 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     id: 'proj-ui-mobile',
     serviceSlug: 'design-ia',
     serviceLabel: 'Design & IA',
+    subCategory: 'UI/UX Design',
     title: 'Interface UI/UX application mobile',
     summary:
       "Maquettage complet d'une application mobile ergonomique sur Figma avec système de composants réutilisables.",
@@ -389,6 +498,64 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
       { value: '48h', label: 'Intervention bouclée' },
     ],
     imageUrl: MAINTENANCE_IMG,
+    featured: true,
+  },
+  {
+    id: 'proj-app-mobile',
+    serviceSlug: 'applications-mobiles',
+    serviceLabel: 'Applications Mobiles',
+    subCategory: 'Application Android & iOS',
+    title: 'Application mobile de réservation & suivi client',
+    summary:
+      'Application mobile fluide permettant aux clients de réserver un service, suivre leurs commandes en direct et recevoir des notifications instantanées.',
+    description:
+      "Développement d'une application mobile multiplateforme avec authentification rapide, prise de rendez-vous en 3 clics, tableau de bord prestataire et notifications de rappel automatisées.",
+    client: 'Entreprise de services — Cotonou',
+    date: 'Mars 2025',
+    duration: '18 jours',
+    technologies: ['React Native', 'TypeScript', 'Firebase', 'UI Mobile'],
+    challenges: [
+      {
+        challenge: 'Garantir une navigation fluide même sur des smartphones d’entrée de gamme et connexion 3G.',
+        solution:
+          'Mise en cache locale des données clés, images compressées et écrans épurés sans chargement bloquant.',
+      },
+    ],
+    results: [
+      { value: '< 1s', label: 'Ouverture écran' },
+      { value: 'Android & iOS', label: 'Base unique' },
+      { value: '100%', label: 'Sync temps réel' },
+    ],
+    imageUrl: WORKSPACE_IMG,
+    featured: true,
+  },
+  {
+    id: 'proj-ia-auto',
+    serviceSlug: 'ia-automatisation',
+    serviceLabel: 'IA & Automatisation',
+    subCategory: 'Agents IA & Workflows',
+    title: 'Assistant IA WhatsApp & automatisation des devis',
+    summary:
+      'Système automatisé qui répond aux questions fréquentes des prospects, collecte leurs besoins et génère une fiche client directement dans le tableau de bord.',
+    description:
+      "Mise en place d'un workflow intelligent connectant formulaire web, base de données temps réel et notifications structurées afin de qualifier chaque prospect instantanément et éliminer les saisies manuelles.",
+    client: 'Indépendants & PME',
+    date: 'Mars 2025',
+    duration: '6 jours',
+    technologies: ['API IA', 'Automatisation', 'Webhooks', 'Firestore'],
+    challenges: [
+      {
+        challenge: 'Perte de prospects lorsque les messages arrivent tard le soir ou le week-end.',
+        solution:
+          'Réponse de qualification immédiate 24h/24, classement automatique par priorité et synthèse envoyée au gérant.',
+      },
+    ],
+    results: [
+      { value: '24/7', label: 'Réponse instantanée' },
+      { value: '-75%', label: 'Temps de tri manuel' },
+      { value: '6 jours', label: 'Mise en production' },
+    ],
+    imageUrl: DESIGN_AI_IMG,
     featured: true,
   },
 ];

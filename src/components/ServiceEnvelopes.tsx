@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowUpRight, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ExternalLink, Layers } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { DESIGN_SUBCATEGORIES } from '../data/defaultData';
 import { getUiCopy } from '../data/translations';
 import type { ProjectItem, ServiceItem } from '../types/portfolio';
 import { ServiceIcon } from './ServiceIcon';
@@ -28,6 +29,11 @@ export function ServiceEnvelopes({
 }: ServiceEnvelopesProps) {
   const { lang } = useLanguage();
   const t = getUiCopy(lang);
+  const [activeSubCategory, setActiveSubCategory] = useState<string>('all');
+
+  useEffect(() => {
+    setActiveSubCategory('all');
+  }, [activeSlug]);
 
   const projectsByService = useMemo(() => {
     const map = new Map<string, ProjectItem[]>();
@@ -50,6 +56,24 @@ export function ServiceEnvelopes({
     [projectsByService, activeSlug],
   );
 
+  const subCategories = useMemo(() => {
+    const set = new Set<string>();
+    if (activeService?.slug === 'design-ia') {
+      DESIGN_SUBCATEGORIES.forEach((c) => set.add(c));
+    }
+    activeProjects.forEach((p) => {
+      if (p.subCategory && p.subCategory.trim()) {
+        set.add(p.subCategory.trim());
+      }
+    });
+    return Array.from(set);
+  }, [activeService, activeProjects]);
+
+  const displayedProjects = useMemo(() => {
+    if (activeSubCategory === 'all') return activeProjects;
+    return activeProjects.filter((p) => p.subCategory === activeSubCategory);
+  }, [activeProjects, activeSubCategory]);
+
   return (
     <div className="w-full">
       <AnimatePresence mode="wait">
@@ -60,7 +84,7 @@ export function ServiceEnvelopes({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.25 }}
-            className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7 max-w-5xl mx-auto"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 max-w-6xl mx-auto"
           >
             {services.map((svc, idx) => {
               const svcProjects = projectsByService.get(svc.slug) || [];
@@ -297,16 +321,55 @@ export function ServiceEnvelopes({
               </div>
             </div>
 
+            {/* Sub-categories filter bar (e.g. Design : Affiches, Social Media, Shooting IA, UI/UX) */}
+            {subCategories.length > 0 && (
+              <div className="pt-5 flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525866] dark:text-[#9ca3af] mr-1">
+                  <Layers className="w-3.5 h-3.5 text-[#7c3aed] dark:text-[#9d7bff]" />
+                  {lang === 'en' ? 'Sub-categories:' : 'Catégories :'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveSubCategory('all')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    activeSubCategory === 'all'
+                      ? 'bg-[#0d0d14] dark:bg-white text-white dark:text-[#0d0d14]'
+                      : 'bg-[#f1efe9] dark:bg-[#0d0d14] text-[#525866] dark:text-[#9ca3af] hover:text-[#0d0d14] dark:hover:text-[#f8fafc]'
+                  }`}
+                >
+                  {lang === 'en' ? 'All' : 'Tous'} ({activeProjects.length})
+                </button>
+                {subCategories.map((sub) => {
+                  const subCount = activeProjects.filter((p) => p.subCategory === sub).length;
+                  const active = activeSubCategory === sub;
+                  return (
+                    <button
+                      key={sub}
+                      type="button"
+                      onClick={() => setActiveSubCategory(sub)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                        active
+                          ? 'bg-[#7c3aed] dark:bg-[#9d7bff] text-white dark:text-[#09090d]'
+                          : 'bg-[#f1efe9] dark:bg-[#0d0d14] text-[#525866] dark:text-[#9ca3af] hover:text-[#0d0d14] dark:hover:text-[#f8fafc]'
+                      }`}
+                    >
+                      {sub} ({subCount})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {/* Projects inside Opened Envelope */}
-            {activeProjects.length === 0 ? (
+            {displayedProjects.length === 0 ? (
               <div className="py-14 text-center">
                 <p className="text-sm text-[#566070] dark:text-[#9aa7bd]">
                   {t.envelopes.noPublished}
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-7">
-                {activeProjects.map((proj) => (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-6">
+                {displayedProjects.map((proj) => (
                   <article
                     key={proj.id}
                     className="group rounded-xl border border-[#e4e0d8] dark:border-[#262636] bg-[#f9f8f6] dark:bg-[#0d0d14] overflow-hidden flex flex-col"
@@ -326,9 +389,16 @@ export function ServiceEnvelopes({
 
                     <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                       <div>
-                        <p className="text-xs font-mono-nums text-[#525866] dark:text-[#9ca3af] mb-1.5">
-                          {proj.client} · {proj.date}
-                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                          <p className="text-xs font-mono-nums text-[#525866] dark:text-[#9ca3af]">
+                            {proj.client} · {proj.date}
+                          </p>
+                          {proj.subCategory && (
+                            <span className="text-[11px] font-semibold text-[#7c3aed] dark:text-[#9d7bff]">
+                              {proj.subCategory}
+                            </span>
+                          )}
+                        </div>
                         <h4 className="font-display text-lg font-bold text-[#0d0d14] dark:text-[#f8fafc] mb-2">
                           {proj.title}
                         </h4>
