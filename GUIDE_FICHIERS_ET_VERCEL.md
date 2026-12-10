@@ -1,0 +1,95 @@
+# Guide Pratique : Comprendre `vercel.json`, tous les fichiers du projet et le circuit GitHub → Vercel
+
+Ce deuxième guide complète `GUIDE_COURS_PORTFOLIO.md`. Il t'explique **pourquoi il y a autant de fichiers** à la racine de ton dépôt GitHub, **ce que fait exactement `vercel.json`**, comment la mise à jour automatique (**réplication**) fonctionne entre **AI Studio / VS Code → GitHub → Vercel**, et comment on a résolu l'erreur **404 Vercel + page blanche GitHub Pages**.
+
+---
+
+## 1. Le principe de réplication : comment ton site se met à jour
+
+Quand tu travaillais en HTML/CSS/JS classique, tu envoyais directement `index.html` sur un hébergeur et le navigateur l'affichait tel quel.
+
+Avec **React + TypeScript + Tailwind + Vite**, ton navigateur ne sait pas lire les fichiers `.tsx` directement : il faut d'abord **transformer** (compiler) tout le dossier `src/` en 1 fichier `index.html` + 1 fichier `.js` + 1 fichier `.css` optimisés dans un dossier caché appelé `dist/`.
+
+Voici la chaîne complète (le « pipeline ») :
+
+```text
+[1. Ton code source]       →   [2. GitHub]            →   [3. Vercel (l'usine)]          →   [4. Visiteurs]
+AI Studio ou VS Code           Stocke tes fichiers        Lit package.json & vercel.json       Reçoivent le site
+(fichiers .tsx, .ts, .css)     sur la branche main        Lance "npm run build" → crée dist/   rapide depuis dist/
+```
+
+**Comment se fait la réplication ?**
+1. Dès que tu cliques sur **Push / Synchroniser** vers GitHub (ou que tu fais `git push` depuis VS Code), GitHub reçoit les nouveaux fichiers sur `main`.
+2. **Vercel surveille ton dépôt GitHub en permanence.** Dès qu'un nouveau commit arrive sur `main`, Vercel démarre automatiquement une nouvelle compilation (`npm run build`), remplace l'ancien dossier `dist/` par le nouveau, et met ton lien `.vercel.app` à jour en ~30 secondes **sans rien faire d'autre**.
+3. En revanche, **AI Studio et GitHub ne se synchronisent pas tous seuls** : si un fichier est modifié ici, il faut toujours cliquer sur le bouton de synchronisation GitHub pour l'envoyer, puis Vercel se met à jour tout seul derrière.
+
+---
+
+## 2. Comprendre `vercel.json` ligne par ligne
+
+Voici le contenu complet de ton fichier `vercel.json` et le rôle exact de chaque ligne :
+
+```json
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+```
+
+- **`$schema`** : aide ton éditeur (VS Code) à vérifier qu'il n'y a pas d'erreur de syntaxe dans le fichier.
+- **`"framework": "vite"`** : dit clairement à Vercel *« Ce projet n'est pas un site HTML statique, c'est une application Vite »*.
+- **`"buildCommand": "npm run build"`** : commande exécutée par le serveur Vercel pour fabriquer le site final (`vite build`).
+- **`"outputDirectory": "dist"`** : **ligne cruciale !** Elle indique à Vercel que les fichiers à montrer au public se trouvent dans le dossier `dist/` (et non à la racine ou dans `public/`).
+- **`"rewrites"` (`/(.*)` → `/index.html`)** : dans une application React (SPA), il n'existe physiquement qu'un seul fichier `dist/index.html`. Les pages `/services`, `/realisations`, `/admin` sont gérées par JavaScript côté navigateur. Sans `rewrites`, si quelqu'un tape directement `ton-site.vercel.app/services` ou rafraîchit la page, Vercel chercherait un fichier `services.html` inexistant et renverrait une **erreur 404**. Grâce à `rewrites`, Vercel renvoie toujours `/index.html` qui laisse React afficher la bonne page.
+
+---
+
+## 3. Le rôle de chaque fichier à la racine (et quoi modifier)
+
+### 🟢 Zone A : Les fichiers pour personnaliser ton site
+- **`index.html`** : la coquille HTML de départ. C'est ici que tu changes le `<title>` de l'onglet navigateur, la description SEO (`<meta name="description">`), l'icône favicon ou les polices Google Fonts.
+- **`src/data/defaultData.ts`** : ton numéro WhatsApp, ton e-mail, tes textes de présentation, ton parcours, tes compétences et les données par défaut si la base Firestore est vide.
+- **`src/index.css`** : tes couleurs globales (noir, blanc, violet, or), tes polices et tes animations CSS (marquee, zoom mobile).
+- **`src/pages/*` et `src/components/*`** : chaque section visuelle du site (Navbar, Footer, Hero, Enveloppes, Admin…).
+- **`public/`** : dossier copié tel quel à la racine du site final (utile pour tes images `/assets/...`, un `favicon.ico`, un `robots.txt` ou ton CV en PDF `/cv-carlos-kouye.pdf`).
+
+### 🟡 Zone B : Les fichiers de construction et configuration
+- **`package.json`** : la « carte d'identité » du projet. Il liste les outils installés (`react`, `firebase`, `lucide-react`, `tailwindcss`, `vite`...) et les commandes (`npm run dev`, `npm run build`, `npm run lint`). Tu ne le modifies à la main que si tu ajoutes/retires une bibliothèque via `npm install ...`.
+- **`vite.config.ts`** : la configuration du moteur **Vite** qui compile le code et copie `src/assets/` dans `dist/`.
+- **`vercel.json`** : les instructions de publication pour **Vercel** (expliquées en Section 2).
+- **`tsconfig.json`** : les règles de vérification **TypeScript** (pour détecter les erreurs de code avant la mise en ligne).
+- **`.gitignore`** : la liste des dossiers lourds ou secrets à **ne jamais envoyer sur GitHub** (`node_modules/`, `dist/`, `.env`).
+- **`.env.example`** : modèle montrant les variables d'environnement optionnelles (ex. EmailJS) que tu peux copier dans Vercel (*Settings → Environment Variables*).
+
+### 🔴 Zone C : Les fichiers Firebase, sécurité & verrouillage (à ne pas supprimer)
+- **`firebase-applet-config.json`** : les identifiants publics de connexion à ton projet Firebase (`velvety-beacon-bdrm3`) pour lire/écrire les projets, messages et articles.
+- **`firestore.rules`** : le « pare-feu » de ta base de données. Il autorise tout le monde à *lire* le portfolio public et à *envoyer* un message de contact, mais bloque toute modification/suppression si l'utilisateur n'est pas connecté avec `kouyecarlos@gmail.com`.
+- **`firebase-blueprint.json`**, **`firestore.rules.test.ts`**, **`security_spec.md`** : documentation technique et tests automatisés des règles de sécurité Firebase.
+- **`eslint.config.mjs`** : vérifications automatiques de qualité de code.
+- **`bun.lock`** : fige les versions exactes des bibliothèques installées pour que la compilation sur Vercel soit identique à celle en local.
+- **`metadata.json`** : titre et description utilisés par l'environnement AI Studio.
+
+---
+
+## 4. Retour d'expérience (à partager) : comment on a réglé la page blanche GitHub Pages & le 404 Vercel
+
+Si tu veux en faire un post LinkedIn ou un article sur ton blog, voici l'explication claire de ce qui s'est passé :
+
+1. **Pourquoi GitHub Pages affichait une page blanche :**
+   GitHub Pages (en mode branche simple) sert les fichiers bruts sans étape de compilation. Comme `index.html` appelle `<script type="module" src="/src/main.tsx">`, le navigateur ne sait pas interpréter le TypeScript/JSX brut, et le sous-chemin `/CarlPorfolio/` casse les chemins absolus `/src/...`. Résultat : écran blanc.
+   *Leçon :* Pour une app **React + Vite**, GitHub sert à héberger le code source ; il faut un hébergeur capable de lancer `npm run build` (comme **Vercel**), ou configurer un workflow GitHub Actions dédié.
+
+2. **Pourquoi Vercel affichait une erreur `404: NOT_FOUND` au début :**
+   Le dépôt contenait déjà un dossier `public/` (pour les images) et un premier `vercel.json` qui ne précisait pas encore `framework: "vite"`, `buildCommand: "npm run build"` et `outputDirectory: "dist"`. Quand Vercel ne sait pas qu'il doit servir `dist/` (ou qu'un ancien déploiement pointe avant la bonne config), il cherche `index.html` à la racine ou dans `public/` — où il n'existe pas — et renvoie `404: NOT_FOUND`.
+
+3. **La solution en 2 étapes :**
+   - Ajouter explicitement `"framework": "vite"`, `"buildCommand": "npm run build"` et `"outputDirectory": "dist"` dans `vercel.json` (en plus de `"rewrites"` pour les routes SPA).
+   - Synchroniser le dépôt GitHub, puis relancer un déploiement sur Vercel : Vercel compile alors `src/` dans `dist/index.html` et le site s'affiche immédiatement.

@@ -91,6 +91,80 @@ function PortfolioShell() {
   const searchParams = new URLSearchParams(search);
   const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
 
+  useEffect(() => {
+    let pageTitle = 'Carlos Kouye | Développeur Web, Tunnels de Vente & IA';
+    let pageDesc =
+      'Portfolio de Carlos Kouye à Cotonou : création de sites web, tunnels de vente haute conversion, design IA et maintenance informatique.';
+
+    if (isAdminRoute) {
+      pageTitle = 'Administration | Carlos Kouye';
+      pageDesc = 'Espace d’administration privé du portfolio Carlos Kouye.';
+    } else if (pathname === '/services') {
+      pageTitle = 'Services Web, Tunnels, Design IA & Maintenance | Carlos Kouye';
+      pageDesc =
+        'Découvrez mes 4 pôles d’expertise : sites web sur mesure, tunnels de vente, visuels IA et maintenance informatique.';
+    } else if (pathname === '/offres') {
+      pageTitle = 'Offres & Tarifs en FCFA | Carlos Kouye';
+      pageDesc =
+        'Consultez les packs transparents en FCFA pour votre site web, tunnel de vente, identité IA ou contrat de maintenance.';
+    } else if (pathname === '/realisations') {
+      pageTitle = 'Réalisations & Projets | Carlos Kouye';
+      pageDesc =
+        'Explorez mes projets livrés classés par service : sites web, tunnels de vente, design IA et maintenance.';
+    } else if (pathname.startsWith('/realisations/')) {
+      const id = decodeURIComponent(pathname.replace('/realisations/', ''));
+      const matched = projects.find((p) => p.id === id);
+      if (matched) {
+        pageTitle = `${matched.title} — Projet | Carlos Kouye`;
+        pageDesc = matched.summary || pageDesc;
+      }
+    } else if (pathname === '/blog') {
+      pageTitle = 'Blog & Conseils Web, Tunnels & IA | Carlos Kouye';
+      pageDesc =
+        'Articles pratiques sur la conversion, les tunnels de vente, le développement web et l’intelligence artificielle.';
+    } else if (pathname.startsWith('/blog/')) {
+      const id = decodeURIComponent(pathname.replace('/blog/', ''));
+      const matched = articles.find((a) => a.id === id);
+      if (matched) {
+        pageTitle = `${matched.title} | Blog Carlos Kouye`;
+        pageDesc = matched.excerpt || pageDesc;
+      }
+    } else if (pathname === '/contact') {
+      pageTitle = 'Contact & Devis Gratuit | Carlos Kouye';
+      pageDesc =
+        'Discutons de votre projet web, tunnel de vente, design IA ou maintenance informatique. Réponse rapide sous 24h.';
+    }
+
+    document.title = pageTitle;
+
+    const setMeta = (attr: 'name' | 'property', key: string, content: string) => {
+      let el = document.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
+
+    const canonicalUrl = `${window.location.origin}${pathname}`;
+    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute('href', canonicalUrl);
+
+    setMeta('name', 'description', pageDesc);
+    setMeta('name', 'robots', isAdminRoute ? 'noindex, nofollow' : 'index, follow');
+    setMeta('property', 'og:url', canonicalUrl);
+    setMeta('property', 'og:title', pageTitle);
+    setMeta('property', 'og:description', pageDesc);
+    setMeta('name', 'twitter:title', pageTitle);
+    setMeta('name', 'twitter:description', pageDesc);
+  }, [pathname, isAdminRoute, projects, articles]);
+
   const renderPage = () => {
     if (isAdminRoute) {
       return <AdminPage onNavigate={navigate} onRefreshPublicCatalog={loadPublicCatalog} />;
