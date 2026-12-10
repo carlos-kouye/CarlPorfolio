@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | Carlos Kouye</title>
+    <meta name="description" content="Contactez Carlos Kouye pour vos projets web, tunnels de vente et créations graphiques. Réponse sous 24h.">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/contact.css">
+
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+
+<!-- ========== LOADER ========== -->
+<div class="loader-page">
+    <div class="loader-cercle"></div>
+</div>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar">
+    <div class="logo">
+        <a href="index.html">
+            <span class="logo-texte">Carlos<span>Kouye</span></span>
+        </a>
+    </div>
+    <ul class="liens-nav">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="offres.html">Offres</a></li>
+        <li><a href="realisations.html">Réalisations</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="contact.html" class="actif">Contact</a></li>
+    </ul>
+    <div class="actions-nav">
+        <button id="btnTheme" class="btn-theme" aria-label="Changer le thème">
+            <i class="fas fa-moon"></i>
+        </button>
+    </div>
+    <button class="burger" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<!-- ========== EN-TÊTE PAGE ========== -->
+<section class="page-entete">
+    <div class="page-entete-fond" aria-hidden="true">
+        <div class="entete-orbe entete-orbe-1"></div>
+        <div class="entete-orbe entete-orbe-2"></div>
+    </div>
+    <div class="conteneur">
+        <div class="page-entete-contenu apparition">
+            <span class="badge-section">Parlons de votre projet</span>
+            <h1 class="page-entete-titre">
+                Travaillons <span class="texte-gradient-violet">ensemble</span>
+            </h1>
+            <p class="page-entete-desc">
+                Vous avez un projet en tête ? Je suis disponible pour en discuter. Premier échange gratuit et sans engagement.
+            </p>
+            <div class="fil-ariane">
+                <a href="index.html">Accueil</a>
+                <i class="fas fa-chevron-right"></i>
+                <span>Contact</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== SECTION CONTACT ========== -->
+<section class="contact-section">
+    <div class="conteneur">
+        <div class="contact-layout">
+
+            <!-- ===== FORMULAIRE ===== -->
+            <div class="contact-formulaire apparition">
+                <div class="formulaire-entete">
+                    <h2>Envoyez-moi un message</h2>
+                    <p>Je vous réponds sous 24h, généralement bien avant !</p>
+                </div>
+
+                <form id="contactForm" class="formulaire" novalidate>
+
+                    <div class="champs-ligne">
+                        <div class="champ-groupe">
+                            <label for="prenom">Prénom <span class="requis">*</span></label>
+                            <input type="text" id="prenom" name="prenom" placeholder="Votre prénom" required>
+                            <span class="erreur-msg" id="erreur-prenom"></span>
+                        </div>
+                        <div class="champ-groupe">
+                            <label for="nom">Nom <span class="requis">*</span></label>
+                            <input type="text" id="nom" name="nom" placeholder="Votre nom" required>
+                            <span class="erreur-msg" id="erreur-nom"></span>
+                        </div>
+                    </div>
+
+                    <div class="champ-groupe">
+                        <label for="email">Email <span class="requis">*</span></label>
+                        <input type="email" id="email" name="email" placeholder="votre@email.com" required>
+                        <span class="erreur-msg" id="erreur-email"></span>
+                    </div>
+
+                    <div class="champ-groupe">
+                        <label for="service">Service souhaité</label>
+                        <select id="service" name="service">
+                            <option value="" disabled selected>Choisissez un service</option>
+                            <option value="dev-web">Développement web</option>
+                            <option value="tunnel">Tunnel de vente</option>
+                            <option value="ui-ux">UI/UX Design</option>
+                            <option value="visuels">Visuels & Branding</option>
+                            <option value="autre">Autre</option>
+                        </select>
+                    </div>
+
+                    <div class="champ-groupe">
+                        <label for="budget">Budget estimé</label>
+                        <select id="budget" name="budget">
+                            <option value="" disabled selected>Votre budget</option>
+                            <option value="moins-50k">Moins de 50 000 FCFA</option>
+                            <option value="50k-150k">50 000 – 150 000 FCFA</option>
+                            <option value="150k-300k">150 000 – 300 000 FCFA</option>
+                            <option value="plus-300k">Plus de 300 000 FCFA</option>
+                            <option value="a-discuter">À discuter</option>
+                        </select>
+                    </div>
+
+                    <div class="champ-groupe">
+                        <label for="message">Message <span class="requis">*</span></label>
+                        <textarea id="message" name="message" rows="5" placeholder="Décrivez votre projet, vos besoins, vos objectifs..." required></textarea>
+                        <span class="erreur-msg" id="erreur-message"></span>
+                        <span class="compteur-chars" id="compteurChars">0 / 1000</span>
+                    </div>
+
+                    <!-- Message statut envoi -->
+                    <div class="form-statut cache" id="formStatut"></div>
+
+                    <button type="submit" class="btn-soumettre" id="btnSoumettre">
+                        <span class="btn-texte">
+                            Envoyer le message <i class="fas fa-paper-plane"></i>
+                        </span>
+                        <span class="btn-loading cache">
+                            <i class="fas fa-spinner fa-spin"></i> Envoi en cours...
+                        </span>
+                    </button>
+
+                </form>
+            </div>
+
+            <!-- ===== INFOS CONTACT ===== -->
+            <aside class="contact-infos apparition">
+
+                <!-- Infos directes -->
+                <div class="infos-bloc">
+                    <h3>Informations de contact</h3>
+
+                    <div class="info-contact-item">
+                        <div class="info-icone">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div>
+                            <span>Email</span>
+                            <a href="mailto:contact@carloskouye.com">contact@carloskouye.com</a>
+                        </div>
+                    </div>
+
+                    <div class="info-contact-item">
+                        <div class="info-icone">
+                            <i class="fab fa-whatsapp"></i>
+                        </div>
+                        <div>
+                            <span>WhatsApp</span>
+                            <a href="https://wa.me/22900000000" target="_blank" rel="noopener">+229 00 00 00 00</a>
+                        </div>
+                    </div>
+
+                    <div class="info-contact-item">
+                        <div class="info-icone">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div>
+                            <span>Localisation</span>
+                            <p>Cotonou, Bénin</p>
+                        </div>
+                    </div>
+
+                    <div class="info-contact-item">
+                        <div class="info-icone">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <span>Disponibilité</span>
+                            <p>Lun – Sam, 8h – 20h (GMT+1)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Réseaux sociaux -->
+                <div class="infos-bloc">
+                    <h3>Retrouvez-moi sur</h3>
+                    <div class="reseaux-contact">
+                        <a href="#" class="reseau-item" target="_blank" rel="noopener" aria-label="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                            <span>Facebook</span>
+                        </a>
+                        <a href="#" class="reseau-item" target="_blank" rel="noopener" aria-label="Instagram">
+                            <i class="fab fa-instagram"></i>
+                            <span>Instagram</span>
+                        </a>
+                        <a href="#" class="reseau-item" target="_blank" rel="noopener" aria-label="LinkedIn">
+                            <i class="fab fa-linkedin-in"></i>
+                            <span>LinkedIn</span>
+                        </a>
+                        <a href="https://wa.me/22900000000" class="reseau-item reseau-whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                            <span>WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Délai de réponse -->
+                <div class="infos-bloc infos-garantie">
+                    <div class="garantie-item">
+                        <i class="fas fa-bolt"></i>
+                        <div>
+                            <strong>Réponse rapide</strong>
+                            <span>Sous 24h maximum</span>
+                        </div>
+                    </div>
+                    <div class="garantie-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <div>
+                            <strong>Confidentialité</strong>
+                            <span>Vos données sont protégées</span>
+                        </div>
+                    </div>
+                    <div class="garantie-item">
+                        <i class="fas fa-handshake"></i>
+                        <div>
+                            <strong>Sans engagement</strong>
+                            <span>Premier échange gratuit</span>
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+    <div class="conteneur">
+        <div class="footer-grille">
+            <div class="footer-col">
+                <h3>Carlos<span>Kouye</span></h3>
+                <p>Développeur web, funnel builder et graphiste basé au Bénin.</p>
+                <div class="reseaux-footer">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/22900000000" aria-label="WhatsApp" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="index.html">Accueil</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="offres.html">Offres</a></li>
+                    <li><a href="realisations.html">Réalisations</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Services</h4>
+                <ul>
+                    <li><a href="services.html">Développement web</a></li>
+                    <li><a href="services.html">Tunnels de vente</a></li>
+                    <li><a href="services.html">UI/UX Design</a></li>
+                    <li><a href="services.html">Visuels & Branding</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact direct</h4>
+                <div class="info-contact"><i class="fas fa-envelope"></i> contact@carloskouye.com</div>
+                <div class="info-contact"><i class="fab fa-whatsapp"></i> +229 00 00 00 00</div>
+                <div class="info-contact"><i class="fas fa-map-marker-alt"></i> Cotonou, Bénin</div>
+            </div>
+        </div>
+        <div class="footer-bas">
+            <p>&copy; 2025 <span>Carlos Kouye</span>. Tous droits réservés.</p>
+            <p>Fait avec <i class="fas fa-heart" style="color:#a07cff;"></i> au Bénin</p>
+        </div>
+    </div>
+</footer>
+
+<a href="https://wa.me/22900000000" class="whatsapp-flottant" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+</a>
+<button class="retour-haut" aria-label="Retour en haut">
+    <i class="fas fa-chevron-up"></i>
+</button>
+
+<script src="js/main.js"></script>
+<script src="js/contact.js"></script>
+</body>
+</html>

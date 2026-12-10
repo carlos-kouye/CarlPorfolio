@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réalisations | Carlos Kouye</title>
+    <meta name="description" content="Découvrez les projets réalisés par Carlos Kouye : sites web, tunnels de vente, UI/UX design et visuels graphiques.">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/realisations.css">
+</head>
+<body>
+
+<!-- ========== LOADER ========== -->
+<div class="loader-page">
+    <div class="loader-cercle"></div>
+</div>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar">
+    <div class="logo">
+        <a href="index.html">
+            <span class="logo-texte">Carlos<span>Kouye</span></span>
+        </a>
+    </div>
+    <ul class="liens-nav">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="offres.html">Offres</a></li>
+        <li><a href="realisations.html" class="actif">Réalisations</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="actions-nav">
+        <button id="btnTheme" class="btn-theme" aria-label="Changer le thème">
+            <i class="fas fa-moon"></i>
+        </button>
+        <a href="contact.html" class="btn-contacter">
+            <i class="fas fa-paper-plane"></i> Me contacter
+        </a>
+        <button class="burger" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<!-- ========== EN-TÊTE PAGE ========== -->
+<section class="page-entete">
+    <div class="page-entete-fond" aria-hidden="true">
+        <div class="entete-orbe entete-orbe-1"></div>
+        <div class="entete-orbe entete-orbe-2"></div>
+    </div>
+    <div class="conteneur">
+        <div class="page-entete-contenu apparition">
+            <span class="badge-section">Mon travail</span>
+            <h1 class="page-entete-titre">
+                Mes <span class="texte-gradient-violet">réalisations</span>
+            </h1>
+            <p class="page-entete-desc">
+                Chaque projet est une nouvelle aventure. Découvrez mes dernières créations en développement web, tunnels de vente, design et visuels.
+            </p>
+            <div class="fil-ariane">
+                <a href="index.html">Accueil</a>
+                <i class="fas fa-chevron-right"></i>
+                <span>Réalisations</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== STATS RAPIDES ========== -->
+<section class="stats-realisations">
+    <div class="conteneur">
+        <div class="stats-grille">
+            <div class="stat-item apparition delai-1">
+                <span class="stat-chiffre texte-gradient-violet">10+</span>
+                <span class="stat-label">Projets livrés</span>
+            </div>
+            <div class="stat-separateur"></div>
+            <div class="stat-item apparition delai-2">
+                <span class="stat-chiffre texte-gradient-violet">4</span>
+                <span class="stat-label">Domaines d'expertise</span>
+            </div>
+            <div class="stat-separateur"></div>
+            <div class="stat-item apparition delai-3">
+                <span class="stat-chiffre texte-gradient-violet">100%</span>
+                <span class="stat-label">Clients satisfaits</span>
+            </div>
+            <div class="stat-separateur"></div>
+            <div class="stat-item apparition delai-4">
+                <span class="stat-chiffre texte-gradient-violet">48h</span>
+                <span class="stat-label">Délai moyen</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== FILTRES + GRILLE PROJETS ========== -->
+<section class="projets-section">
+    <div class="conteneur">
+
+        <!-- Filtres -->
+        <div class="filtres-conteneur apparition">
+            <button class="filtre-btn actif" data-filtre="tous">
+                <i class="fas fa-border-all"></i> Tous
+            </button>
+            <button class="filtre-btn" data-filtre="sites-web">
+                <i class="fas fa-code"></i> Sites web
+            </button>
+            <button class="filtre-btn" data-filtre="ui-ux">
+                <i class="fas fa-palette"></i> UI/UX
+            </button>
+            <button class="filtre-btn" data-filtre="tunnels">
+                <i class="fas fa-funnel-dollar"></i> Tunnels de vente
+            </button>
+            <button class="filtre-btn" data-filtre="visuels">
+                <i class="fas fa-images"></i> Visuels & Branding
+            </button>
+        </div>
+
+        <!-- Grille projets -->
+        <div class="projets-grille" id="projetsGrille">
+
+            <!-- Projet 1 -->
+            <div class="projet-carte" data-categorie="tunnels">
+                <div class="projet-image">
+                    <img src="img/ma premiere création de tunnel de vente.png" alt="Tunnel webinaire coach sportif" loading="lazy">
+                    <div class="projet-overlay">
+                        <div class="projet-overlay-actions">
+                            <a href="projet.html" class="projet-overlay-btn">
+                                <i class="fas fa-eye"></i> Voir le projet
+                            </a>
+                        </div>
+                    </div>
+                    <span class="projet-tag">Tunnel de vente</span>
+                </div>
+                <div class="projet-info">
+                    <h3>Tunnel webinaire — Coach sportif</h3>
+                    <p>Page d'inscription optimisée avec copywriting vendeur pour maximiser les inscriptions.</p>
+                    <div class="projet-techs">
+                        <span>Systeme.io</span>
+                        <span>Copywriting</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projet 2 -->
+            <div class="projet-carte" data-categorie="tunnels">
+                <div class="projet-image">
+                    <img src="img/M003T1402 C Long Scroll Extended MacBook Screen Mockup 15Mar25.png" alt="Tunnel Saint-Valentin" loading="lazy">
+                    <div class="projet-overlay">
+                        <div class="projet-overlay-actions">
+                            <a href="projet.html" class="projet-overlay-btn">
+                                <i class="fas fa-eye"></i> Voir le projet
+                            </a>
+                        </div>
+                    </div>
+                    <span class="projet-tag">Tunnel de vente</span>
+                </div>
+                <div class="projet-info">
+                    <h3>Tunnel Saint-Valentin</h3>
+                    <p>Tunnel événementiel avec offre limitée dans le temps et fort taux de conversion.</p>
+                    <div class="projet-techs">
+                        <span>Systeme.io</span>
+                        <span>Design</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projet 3 -->
+            <div class="projet-carte" data-categorie="sites-web">
+                <div class="projet-image">
+                    <img src="https://placehold.co/600x400/a07cff/ffffff?text=Site+Universitaire" alt="Site web universitaire" loading="lazy">
+                    <div class="projet-overlay">
+                        <div class="projet-overlay-actions">
+                            <a href="projet.html" class="projet-overlay-btn">
+                                <i class="fas fa-eye"></i> Voir le projet
+                            </a>
+                        </div>
+                    </div>
+                    <span class="projet-tag">Site web</span>
+                </div>
+                <div class="projet-info">
+                    <h3>Site web universitaire</h3>
+                    <p>Architecture claire, navigation intuitive et design moderne adapté à l'institution.</p>
+                    <div class="projet-techs">
+                        <span>HTML</span>
+                        <span>CSS</span>
+                        <span>JavaScript</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projet 4 -->
+            <div class="projet-carte" data-categorie="sites-web">
+                <div class="projet-image">
+                    <img src="https://placehold.co/600x400/5a9eff/ffffff?text=Site+E-commerce" alt="Site vente de produits" loading="lazy">
+                    <div class="projet-overlay">
+                        <div class="projet-overlay-actions">
+                            <a href="projet.html" class="projet-overlay-btn">
+                                <i class="fas fa-eye"></i> Voir le projet
+                            </a>
+                        </div>
+                    </div>
+                    <span class="projet-tag">Site web</span>
+                </div>
+                <div class="projet-info">
+                    <h3>Site vente de produits</h3>
+                    <p>Pages produits optimisées, parcours d'achat fluide et design qui inspire confiance.</p>
+                    <div class="projet-techs">
+                        <span>HTML</span>
+                        <span>CSS</span>
+                        <span>PHP</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projet 5 -->
+            <div class="projet-carte" data-categorie="visuels">
+                <div class="projet-image">
+                    <img src="https://placehold.co/600x400/f5b042/ffffff?text=Affiches+%26+Bannières" alt="Affiches et bannières" loading="lazy">
+                    <div class="projet-overlay">
+                        <div class="projet-overlay-actions">
+                            <a href="projet.html" class="projet-overlay-btn">
+                                <i class="fas fa-eye"></i> Voir le projet
+                            </a>
+                        </div>
+                    </div>
+                    <span class="projet-tag">Visuels</span>
+                </div>
+                <div class="projet-info">
+                    <h3>Affiches & bannières réseaux</h3>
+                    <p>Visuels publicitaires impactants pour booster la visibilité en ligne.</p>
+                    <div class="projet-techs">
+                        <span>Photoshop</span>
+                        <span>Canva</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projet 6 -->
+            <div class="projet-carte" data-categorie="ui-ux">
+                <div class="projet-image">
+                    <img src="https://placehold.co/600x400/22c55e/ffffff?text=UI+App+Mobile" alt="Interface application mobile" loading="lazy">
+                    <div class="projet-overlay">
+                        <div class="projet-overlay-actions">
+                            <a href="projet.html" class="projet-overlay-btn">
+                                <i class="fas fa-eye"></i> Voir le projet
+                            </a>
+                        </div>
+                    </div>
+                    <span class="projet-tag">UI/UX</span>
+                </div>
+                <div class="projet-info">
+                    <h3>Interface application mobile</h3>
+                    <p>Design d'interface moderne et ergonomique pour une application mobile.</p>
+                    <div class="projet-techs">
+                        <span>Figma</span>
+                        <span>UI/UX</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Message aucun résultat -->
+        <div class="aucun-resultat cache" id="aucunResultat">
+            <i class="fas fa-folder-open"></i>
+            <p>Aucun projet dans cette catégorie pour le moment.</p>
+            <span>D'autres projets arrivent bientôt !</span>
+        </div>
+
+    </div>
+</section>
+
+<!-- ========== CTA ========== -->
+<section class="cta-realisations">
+    <div class="conteneur">
+        <div class="cta-realisations-contenu apparition">
+            <h2>Vous avez un projet <span class="texte-gradient-violet">similaire ?</span></h2>
+            <p>Parlons-en ! Je serais ravi de vous accompagner.</p>
+            <div class="cta-realisations-boutons">
+                <a href="contact.html" class="btn-primaire">
+                    Démarrer mon projet <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="services.html" class="btn-secondaire">
+                    Voir mes services
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+    <div class="conteneur">
+        <div class="footer-grille">
+            <div class="footer-col">
+                <h3>Carlos<span>Kouye</span></h3>
+                <p>Développeur web, funnel builder et graphiste basé au Bénin.</p>
+                <div class="reseaux-footer">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/22900000000" aria-label="WhatsApp" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="index.html">Accueil</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="offres.html">Offres</a></li>
+                    <li><a href="realisations.html">Réalisations</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Services</h4>
+                <ul>
+                    <li><a href="services.html">Développement web</a></li>
+                    <li><a href="services.html">Tunnels de vente</a></li>
+                    <li><a href="services.html">UI/UX Design</a></li>
+                    <li><a href="services.html">Visuels & Branding</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <div class="info-contact"><i class="fas fa-envelope"></i> contact@carloskouye.com</div>
+                <div class="info-contact"><i class="fab fa-whatsapp"></i> +229 00 00 00 00</div>
+                <div class="info-contact"><i class="fas fa-map-marker-alt"></i> Cotonou, Bénin</div>
+                <a href="contact.html" class="btn-primaire" style="margin-top:16px; font-size:0.82rem; padding:8px 20px;">Me contacter</a>
+            </div>
+        </div>
+        <div class="footer-bas">
+            <p>&copy; 2025 <span>Carlos Kouye</span>. Tous droits réservés.</p>
+            <p>Fait avec <i class="fas fa-heart" style="color:#a07cff;"></i> au Bénin</p>
+        </div>
+    </div>
+</footer>
+
+<a href="https://wa.me/22900000000" class="whatsapp-flottant" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+</a>
+<button class="retour-haut" aria-label="Retour en haut">
+    <i class="fas fa-chevron-up"></i>
+</button>
+
+<script src="js/main.js"></script>
+<script src="js/realisations.js"></script>
+</body>
+</html>

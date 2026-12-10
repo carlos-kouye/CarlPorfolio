@@ -1,0 +1,568 @@
+/* ============================================================
+   CARLOS KOUYE — PORTFOLIO
+   offres.css : styles spécifiques à la page offres & tarifs
+============================================================ */
+
+/* ========== COULEURS UTILITAIRES ========== */
+.texte-gradient-violet {
+    background: linear-gradient(135deg, #a07cff, #5a9eff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ========== NAVBAR ========== */
+.navbar {
+    background: rgba(13, 13, 26, 0.92) !important;
+    border-bottom: 1px solid rgba(160, 124, 255, 0.1) !important;
+}
+
+[data-theme="light"] .navbar {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
+.logo-texte {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+[data-theme="dark"] .logo-texte { color: #ffffff; }
+[data-theme="light"] .logo-texte { color: #111827; }
+.logo-texte span { color: #a07cff; }
+
+[data-theme="dark"] .liens-nav a { color: #94a3b8; }
+[data-theme="light"] .liens-nav a { color: #374151; }
+.liens-nav a:hover, .liens-nav a.actif { color: #a07cff !important; }
+.liens-nav a::after { background: linear-gradient(90deg, #a07cff, #5a9eff) !important; }
+
+.btn-contacter {
+    background: #a07cff !important;
+    border-radius: 8px !important;
+    color: #ffffff !important;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 8px 20px;
+}
+
+.btn-contacter:hover {
+    background: #8b5cf6 !important;
+    box-shadow: 0 8px 20px rgba(160, 124, 255, 0.3) !important;
+}
+
+[data-theme="dark"] .btn-theme {
+    background: rgba(255,255,255,0.05) !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    color: #94a3b8 !important;
+}
+
+[data-theme="light"] .btn-theme {
+    background: #f7f8fc !important;
+    border: 1px solid #e5e7eb !important;
+    color: #374151 !important;
+}
+
+.btn-theme:hover {
+    background: #a07cff !important;
+    border-color: #a07cff !important;
+    color: #ffffff !important;
+}
+
+/* ========== EN-TÊTE PAGE ========== */
+.page-entete {
+    min-height: 570px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 120px 0 60px;
+}
+
+[data-theme="dark"] .page-entete { background: #0d0d1a; }
+[data-theme="light"] .page-entete { background: #f7f8fc; }
+
+.page-entete-fond {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.entete-orbe {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+}
+
+.entete-orbe-1 {
+    width: 350px;
+    height: 350px;
+    background: rgba(160, 124, 255, 0.15);
+    top: -100px;
+    right: 10%;
+}
+
+.entete-orbe-2 {
+    width: 250px;
+    height: 250px;
+    background: rgba(245, 176, 66, 0.08);
+    bottom: -60px;
+    left: 5%;
+}
+
+.page-entete-contenu {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.page-entete-titre {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    margin: 12px 0 16px;
+    letter-spacing: -1px;
+    line-height: 1.1;
+}
+
+[data-theme="dark"] .page-entete-titre { color: #ffffff; }
+[data-theme="light"] .page-entete-titre { color: #111827; }
+
+.page-entete-desc {
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 540px;
+    margin: 0 auto 24px;
+}
+
+[data-theme="dark"] .page-entete-desc { color: #64748b; }
+[data-theme="light"] .page-entete-desc { color: #6b7280; }
+
+.fil-ariane {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+[data-theme="dark"] .fil-ariane { color: #64748b; }
+[data-theme="light"] .fil-ariane { color: #9ca3af; }
+.fil-ariane a { color: #a07cff; transition: opacity 0.2s; }
+.fil-ariane a:hover { opacity: 0.75; }
+.fil-ariane i { font-size: 0.65rem; }
+
+/* ========== TOGGLE CATÉGORIES ========== */
+.offres-section {
+    padding: 70px 0 80px;
+}
+
+[data-theme="dark"] .offres-section { background: #0a0a12; }
+[data-theme="light"] .offres-section { background: #ffffff; }
+
+.offres-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 56px;
+    flex-wrap: wrap;
+}
+
+.toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    border: none;
+}
+
+[data-theme="dark"] .toggle-btn {
+    background: #13131f;
+    border: 1px solid #1e1e2e;
+    color: #64748b;
+}
+
+[data-theme="light"] .toggle-btn {
+    background: #f7f8fc;
+    border: 1px solid #e5e7eb;
+    color: #6b7280;
+}
+
+.toggle-btn.actif,
+.toggle-btn:hover {
+    background: #a07cff;
+    border-color: #a07cff;
+    color: #ffffff;
+}
+
+/* ========== GRILLE OFFRES ========== */
+.offres-grille {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.offres-grille.cache {
+    display: none;
+}
+
+/* Carte offre */
+.offre-carte {
+    border-radius: 16px;
+    padding: 32px 28px;
+    position: relative;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+[data-theme="dark"] .offre-carte {
+    background: #13131f;
+    border: 1px solid #1e1e2e;
+}
+
+[data-theme="light"] .offre-carte {
+    background: #f7f8fc;
+    border: 1px solid #e5e7eb;
+}
+
+.offre-carte:hover {
+    transform: translateY(-6px);
+}
+
+[data-theme="light"] .offre-carte:hover {
+    box-shadow: 0 20px 48px rgba(160, 124, 255, 0.1);
+}
+
+[data-theme="dark"] .offre-carte:hover {
+    box-shadow: 0 20px 48px rgba(160, 124, 255, 0.08);
+}
+
+/* Carte populaire */
+.offre-populaire {
+    border-color: #a07cff !important;
+    position: relative;
+}
+
+[data-theme="dark"] .offre-populaire {
+    background: linear-gradient(180deg, rgba(160,124,255,0.08) 0%, #13131f 100%);
+}
+
+[data-theme="light"] .offre-populaire {
+    background: linear-gradient(180deg, rgba(160,124,255,0.05) 0%, #f7f8fc 100%);
+}
+
+.offre-populaire-badge {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #a07cff, #5a9eff);
+    color: #ffffff;
+    padding: 4px 18px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* En-tête offre */
+.offre-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    background: rgba(160,124,255,0.1);
+    border: 1px solid rgba(160,124,255,0.25);
+    color: #a07cff;
+}
+
+.offre-entete h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+[data-theme="dark"] .offre-entete h3 { color: #ffffff; }
+[data-theme="light"] .offre-entete h3 { color: #111827; }
+
+.offre-prix {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.prix-montant {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #a07cff;
+}
+
+.prix-devise {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.offre-desc {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid;
+}
+
+[data-theme="dark"] .offre-desc {
+    color: #64748b;
+    border-color: #1e1e2e;
+}
+
+[data-theme="light"] .offre-desc {
+    color: #6b7280;
+    border-color: #e5e7eb;
+}
+
+/* Features */
+.offre-features {
+    list-style: none;
+    margin-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.offre-features li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.83rem;
+    font-weight: 500;
+}
+
+[data-theme="dark"] .offre-features li { color: #94a3b8; }
+[data-theme="light"] .offre-features li { color: #374151; }
+
+.offre-features li i {
+    font-size: 0.7rem;
+    flex-shrink: 0;
+    width: 16px;
+}
+
+.offre-features li i.fa-check { color: #a07cff; }
+.offre-feature-off i.fa-times { color: #475569; }
+.offre-feature-off { opacity: 0.45; }
+
+/* Boutons offre */
+.btn-offre-primaire {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 13px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.87rem;
+    background: #a07cff;
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: center;
+}
+
+.btn-offre-primaire:hover {
+    background: #8b5cf6;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(160, 124, 255, 0.3);
+}
+
+.btn-offre-secondaire {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 13px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.87rem;
+    background: transparent;
+    color: #a07cff;
+    border: 1.5px solid #a07cff;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: center;
+}
+
+.btn-offre-secondaire:hover {
+    background: #a07cff;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* ========== GARANTIES ========== */
+.garanties {
+    padding: 80px 0;
+}
+
+[data-theme="dark"] .garanties { background: #0d0d1a; }
+[data-theme="light"] .garanties { background: #f7f8fc; }
+
+.garanties-grille {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.garantie-carte {
+    padding: 28px 22px;
+    border-radius: 14px;
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+[data-theme="dark"] .garantie-carte {
+    background: #13131f;
+    border: 1px solid #1e1e2e;
+}
+
+[data-theme="light"] .garantie-carte {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+}
+
+.garantie-carte:hover {
+    transform: translateY(-5px);
+}
+
+.garantie-carte > i {
+    font-size: 1.8rem;
+    color: #a07cff;
+    margin-bottom: 14px;
+    display: block;
+}
+
+.garantie-carte h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+[data-theme="dark"] .garantie-carte h3 { color: #f1f5f9; }
+[data-theme="light"] .garantie-carte h3 { color: #111827; }
+
+.garantie-carte p {
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+[data-theme="dark"] .garantie-carte p { color: #64748b; }
+[data-theme="light"] .garantie-carte p { color: #6b7280; }
+
+/* ========== CTA ========== */
+.cta-offres {
+    padding: 80px 0;
+}
+
+[data-theme="dark"] .cta-offres { background: #0a0a12; }
+[data-theme="light"] .cta-offres { background: #ffffff; }
+
+.cta-offres-contenu {
+    text-align: center;
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 56px 40px;
+    border-radius: 20px;
+}
+
+[data-theme="dark"] .cta-offres-contenu {
+    background: linear-gradient(135deg, rgba(160,124,255,0.08), rgba(90,158,255,0.06));
+    border: 1px solid rgba(160,124,255,0.15);
+}
+
+[data-theme="light"] .cta-offres-contenu {
+    background: linear-gradient(135deg, rgba(160,124,255,0.05), rgba(90,158,255,0.04));
+    border: 1px solid rgba(160,124,255,0.18);
+}
+
+.cta-offres-contenu h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    line-height: 1.2;
+}
+
+[data-theme="dark"] .cta-offres-contenu h2 { color: #ffffff; }
+[data-theme="light"] .cta-offres-contenu h2 { color: #111827; }
+
+.cta-offres-contenu p {
+    font-size: 0.92rem;
+    margin-bottom: 28px;
+}
+
+[data-theme="dark"] .cta-offres-contenu p { color: #64748b; }
+[data-theme="light"] .cta-offres-contenu p { color: #6b7280; }
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 1024px) {
+    .offres-grille {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .garanties-grille {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .page-entete-titre { font-size: 2.2rem; }
+
+    .offres-grille {
+        grid-template-columns: 1fr;
+    }
+
+    .offres-toggle {
+        gap: 8px;
+    }
+
+    .toggle-btn {
+        padding: 8px 16px;
+        font-size: 0.8rem;
+    }
+
+    .garanties-grille {
+        grid-template-columns: 1fr;
+    }
+
+    .cta-offres-contenu {
+        padding: 36px 24px;
+    }
+
+    .cta-offres-contenu h2 {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-entete-titre { font-size: 1.8rem; }
+    .prix-montant { font-size: 1.5rem; }
+}

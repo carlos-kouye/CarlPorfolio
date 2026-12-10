@@ -1,0 +1,152 @@
+{
+  "entities": {
+    "Service": {
+      "title": "Service",
+      "description": "Un pôle d'expertise proposé sur le portfolio",
+      "type": "object",
+      "properties": {
+        "order": { "type": "number", "description": "Numéro d'ordre d'affichage" },
+        "slug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "shortDesc": { "type": "string", "maxLength": 300 },
+        "fullDesc": { "type": "string", "maxLength": 2000 },
+        "icon": { "type": "string", "maxLength": 40 },
+        "features": { "type": "array", "description": "Liste des prestations incluses" },
+        "technologies": { "type": "array", "description": "Technologies associées" },
+        "visible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["order", "slug", "title", "shortDesc", "visible"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Une réalisation classée dans une enveloppe de service",
+      "type": "object",
+      "properties": {
+        "serviceSlug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "serviceLabel": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 140 },
+        "summary": { "type": "string", "maxLength": 320 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "client": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 40 },
+        "duration": { "type": "string", "maxLength": 40 },
+        "technologies": { "type": "array" },
+        "challenges": { "type": "array" },
+        "results": { "type": "array" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "liveUrl": { "type": "string", "maxLength": 500 },
+        "featured": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serviceSlug", "serviceLabel", "title", "summary"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Un article de blog du portfolio",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 60 },
+        "excerpt": { "type": "string", "maxLength": 400 },
+        "content": { "type": "string", "maxLength": 20000 },
+        "date": { "type": "string", "maxLength": 40 },
+        "readTime": { "type": "string", "maxLength": 30 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "excerpt", "content", "published"]
+    },
+    "Offer": {
+      "title": "Offer",
+      "description": "Une offre tarifaire par catégorie",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "maxLength": 40 },
+        "tier": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 100 },
+        "price": { "type": "string", "maxLength": 40 },
+        "currency": { "type": "string", "maxLength": 20 },
+        "description": { "type": "string", "maxLength": 300 },
+        "features": { "type": "array" },
+        "popular": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "tier", "title", "price"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Message envoyé depuis le formulaire de contact",
+      "type": "object",
+      "properties": {
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lastName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 150 },
+        "requestedService": { "type": "string", "maxLength": 80 },
+        "budget": { "type": "string", "maxLength": 80 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["nouveau", "lu", "repondu", "archive"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["firstName", "lastName", "email", "message", "status", "createdAt"]
+    },
+    "SiteVisit": {
+      "title": "SiteVisit",
+      "description": "Enregistrement d'une visite de page",
+      "type": "object",
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "dateKey": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "device": { "type": "string", "enum": ["desktop", "mobile", "tablet"] },
+        "referrer": { "type": "string", "maxLength": 200 },
+        "sessionId": { "type": "string", "minLength": 4, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["path", "dateKey", "device", "sessionId", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Abonné à la newsletter du blog",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 150 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Services affichés publiquement et administrables"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Réalisations classées par service pour les enveloppes"
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Articles de blog"
+    },
+    "/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/Offer" },
+      "description": "Grilles tarifaires et formations"
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Messages de contact (PII strictement réservée à l'Admin en lecture/modification)"
+    },
+    "/site_visits/{visitId}": {
+      "schema": { "$ref": "#/entities/SiteVisit" },
+      "description": "Journaux de visites pour graphiques Admin"
+    },
+    "/newsletter_subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Abonnés newsletter (PII réservée à l'Admin en lecture)"
+    }
+  }
+}

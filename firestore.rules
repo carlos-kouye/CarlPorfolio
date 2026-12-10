@@ -1,0 +1,216 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ========== PRIMITIVES & HELPERS ==========
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'kouyecarlos@gmail.com';
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isOptionalString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidStringList(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // ========== VALIDATION BLUEPRINTS ==========
+    function isValidService(data) {
+      return data.keys().hasAll(['order', 'slug', 'title', 'shortDesc', 'visible'])
+        && data.keys().hasOnly(['order', 'slug', 'title', 'shortDesc', 'fullDesc', 'icon', 'features', 'technologies', 'visible', 'updatedAt'])
+        && data.order is number && data.order >= 1 && data.order <= 100
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 64 && data.slug.matches('^[a-z0-9\\-]+$')
+        && isNonEmptyString(data.title, 120)
+        && isNonEmptyString(data.shortDesc, 300)
+        && (!('fullDesc' in data) || isOptionalString(data.fullDesc, 2000))
+        && (!('icon' in data) || isOptionalString(data.icon, 40))
+        && (!('features' in data) || isValidStringList(data.features, 20))
+        && (!('technologies' in data) || isValidStringList(data.technologies, 20))
+        && data.visible is bool
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['serviceSlug', 'serviceLabel', 'title', 'summary'])
+        && data.keys().hasOnly(['serviceSlug', 'serviceLabel', 'title', 'summary', 'description', 'client', 'date', 'duration', 'technologies', 'challenges', 'results', 'imageUrl', 'liveUrl', 'featured', 'updatedAt'])
+        && data.serviceSlug is string && data.serviceSlug.size() >= 2 && data.serviceSlug.size() <= 64 && data.serviceSlug.matches('^[a-z0-9\\-]+$')
+        && isNonEmptyString(data.serviceLabel, 80)
+        && isNonEmptyString(data.title, 140)
+        && isNonEmptyString(data.summary, 320)
+        && (!('description' in data) || isOptionalString(data.description, 4000))
+        && (!('client' in data) || isOptionalString(data.client, 120))
+        && (!('date' in data) || isOptionalString(data.date, 40))
+        && (!('duration' in data) || isOptionalString(data.duration, 40))
+        && (!('technologies' in data) || isValidStringList(data.technologies, 15))
+        && (!('challenges' in data) || (data.challenges is list && data.challenges.size() <= 10))
+        && (!('results' in data) || (data.results is list && data.results.size() <= 10))
+        && (!('imageUrl' in data) || isOptionalString(data.imageUrl, 500))
+        && (!('liveUrl' in data) || isOptionalString(data.liveUrl, 500))
+        && (!('featured' in data) || data.featured is bool)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasAll(['title', 'category', 'excerpt', 'content', 'published'])
+        && data.keys().hasOnly(['title', 'category', 'excerpt', 'content', 'date', 'readTime', 'imageUrl', 'featured', 'published', 'updatedAt'])
+        && isNonEmptyString(data.title, 180)
+        && isNonEmptyString(data.category, 60)
+        && isNonEmptyString(data.excerpt, 400)
+        && isNonEmptyString(data.content, 20000)
+        && (!('date' in data) || isOptionalString(data.date, 40))
+        && (!('readTime' in data) || isOptionalString(data.readTime, 30))
+        && (!('imageUrl' in data) || isOptionalString(data.imageUrl, 500))
+        && (!('featured' in data) || data.featured is bool)
+        && data.published is bool
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidOffer(data) {
+      return data.keys().hasAll(['category', 'tier', 'title', 'price'])
+        && data.keys().hasOnly(['category', 'tier', 'title', 'price', 'currency', 'description', 'features', 'popular', 'order', 'updatedAt'])
+        && isNonEmptyString(data.category, 40)
+        && isNonEmptyString(data.tier, 40)
+        && isNonEmptyString(data.title, 100)
+        && isNonEmptyString(data.price, 40)
+        && (!('currency' in data) || isOptionalString(data.currency, 20))
+        && (!('description' in data) || isOptionalString(data.description, 300))
+        && (!('features' in data) || (data.features is list && data.features.size() <= 20))
+        && (!('popular' in data) || data.popular is bool)
+        && (!('order' in data) || (data.order is number && data.order >= 0 && data.order <= 100))
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['firstName', 'lastName', 'email', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['firstName', 'lastName', 'email', 'requestedService', 'budget', 'message', 'status', 'adminNote', 'createdAt'])
+        && isNonEmptyString(data.firstName, 80)
+        && isNonEmptyString(data.lastName, 80)
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 150
+        && (!('requestedService' in data) || isOptionalString(data.requestedService, 80))
+        && (!('budget' in data) || isOptionalString(data.budget, 80))
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 1200
+        && data.status in ['nouveau', 'lu', 'repondu', 'archive']
+        && (!('adminNote' in data) || isOptionalString(data.adminNote, 500))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSiteVisit(data) {
+      return data.keys().hasAll(['path', 'dateKey', 'device', 'sessionId', 'createdAt'])
+        && data.keys().hasOnly(['path', 'dateKey', 'device', 'referrer', 'sessionId', 'createdAt'])
+        && isNonEmptyString(data.path, 120)
+        && data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.device in ['desktop', 'mobile', 'tablet']
+        && (!('referrer' in data) || isOptionalString(data.referrer, 200))
+        && data.sessionId is string && data.sessionId.size() >= 4 && data.sessionId.size() <= 80
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNewsletterSubscriber(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 150
+        && data.createdAt is timestamp;
+    }
+
+    // ========== COLLECTIONS ==========
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if isAdmin() || existing().visible == true;
+      allow create: if isAdmin() && isValidId(serviceId) && isValidService(incoming());
+      allow update: if isAdmin() && isValidId(serviceId) && isValidService(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['order', 'slug', 'title', 'shortDesc', 'fullDesc', 'icon', 'features', 'technologies', 'visible', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(projectId) && isValidProject(incoming());
+      allow update: if isAdmin() && isValidId(projectId) && isValidProject(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['serviceSlug', 'serviceLabel', 'title', 'summary', 'description', 'client', 'date', 'duration', 'technologies', 'challenges', 'results', 'imageUrl', 'liveUrl', 'featured', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId) && (isAdmin() || existing().published == true);
+      allow list: if isAdmin() || existing().published == true;
+      allow create: if isAdmin() && isValidId(articleId) && isValidArticle(incoming());
+      allow update: if isAdmin() && isValidId(articleId) && isValidArticle(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'excerpt', 'content', 'date', 'readTime', 'imageUrl', 'featured', 'published', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    match /offers/{offerId} {
+      allow get: if isValidId(offerId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(offerId) && isValidOffer(incoming());
+      allow update: if isAdmin() && isValidId(offerId) && isValidOffer(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['category', 'tier', 'title', 'price', 'currency', 'description', 'features', 'popular', 'order', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(offerId);
+    }
+
+    match /contact_messages/{messageId} {
+      allow get: if isAdmin() && isValidId(messageId);
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'nouveau'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote']);
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    match /site_visits/{visitId} {
+      allow get: if isAdmin() && isValidId(visitId);
+      allow list: if isAdmin();
+      allow create: if isValidId(visitId)
+        && isValidSiteVisit(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(visitId);
+    }
+
+    match /newsletter_subscribers/{subscriberId} {
+      allow get: if isAdmin() && isValidId(subscriberId);
+      allow list: if isAdmin();
+      allow create: if isValidId(subscriberId)
+        && isValidNewsletterSubscriber(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(subscriberId);
+    }
+  }
+}

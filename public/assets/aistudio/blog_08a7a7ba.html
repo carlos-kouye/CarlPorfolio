@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog | Carlos Kouye</title>
+    <meta name="description" content="Articles, conseils et astuces sur le développement web, les tunnels de vente et le design par Carlos Kouye.">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/blog.css">
+</head>
+<body>
+
+<!-- ========== LOADER ========== -->
+<div class="loader-page">
+    <div class="loader-cercle"></div>
+</div>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar">
+    <div class="logo">
+        <a href="index.html">
+            <span class="logo-texte">Carlos<span>Kouye</span></span>
+        </a>
+    </div>
+    <ul class="liens-nav">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="offres.html">Offres</a></li>
+        <li><a href="realisations.html">Réalisations</a></li>
+        <li><a href="blog.html" class="actif">Blog</a></li>
+        <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="actions-nav">
+        <button id="btnTheme" class="btn-theme" aria-label="Changer le thème">
+            <i class="fas fa-moon"></i>
+        </button>
+        <a href="contact.html" class="btn-contacter">
+            <i class="fas fa-paper-plane"></i> Me contacter
+        </a>
+    </div>
+    <button class="burger" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<!-- ========== EN-TÊTE PAGE ========== -->
+<section class="page-entete">
+    <div class="page-entete-fond" aria-hidden="true">
+        <div class="entete-orbe entete-orbe-1"></div>
+        <div class="entete-orbe entete-orbe-2"></div>
+    </div>
+    <div class="conteneur">
+        <div class="page-entete-contenu apparition">
+            <span class="badge-section">Ressources & conseils</span>
+            <h1 class="page-entete-titre">
+                Mon <span class="texte-gradient-violet">blog</span>
+            </h1>
+            <p class="page-entete-desc">
+                Astuces, conseils et retours d'expérience sur le développement web, les tunnels de vente et le design digital.
+            </p>
+            <div class="fil-ariane">
+                <a href="index.html">Accueil</a>
+                <i class="fas fa-chevron-right"></i>
+                <span>Blog</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== ARTICLE EN VEDETTE ========== -->
+<section class="article-vedette">
+    <div class="conteneur">
+        <div class="vedette-carte apparition">
+            <div class="vedette-image">
+                <img src="https://placehold.co/800x450/a07cff/ffffff?text=Article+Vedette" alt="Article en vedette" loading="lazy">
+                <span class="vedette-badge">À la une</span>
+            </div>
+            <div class="vedette-contenu">
+                <div class="article-meta">
+                    <span class="article-categorie">Marketing</span>
+                    <span class="article-date"><i class="fas fa-calendar"></i> 15 Jan 2025</span>
+                    <span class="article-lecture"><i class="fas fa-clock"></i> 5 min</span>
+                </div>
+                <h2>Comment créer un tunnel de vente qui convertit en 2025</h2>
+                <p>Découvrez les éléments essentiels d'un tunnel de vente performant adapté au marché africain. De la page de capture à la page de vente, je vous guide étape par étape pour maximiser vos conversions.</p>
+                <a href="article.html" class="btn-vedette">
+                    Lire l'article <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== FILTRES BLOG ========== -->
+<section class="blog-section">
+    <div class="conteneur">
+
+        <!-- Filtres catégories -->
+        <div class="blog-filtres apparition">
+            <button class="filtre-blog actif" data-cat="tous">Tous</button>
+            <button class="filtre-blog" data-cat="marketing">Marketing</button>
+            <button class="filtre-blog" data-cat="dev-web">Dev web</button>
+            <button class="filtre-blog" data-cat="design">Design</button>
+            <button class="filtre-blog" data-cat="business">Business</button>
+        </div>
+
+        <!-- Grille articles -->
+        <div class="blog-grille" id="blogGrille">
+
+            <div class="article-carte" data-cat="marketing">
+                <a href="article.html" class="article-image">
+                    <img src="https://placehold.co/600x360/a07cff/ffffff?text=Tunnel+de+vente" alt="Tunnel de vente" loading="lazy">
+                    <span class="article-tag">Marketing</span>
+                </a>
+                <div class="article-contenu">
+                    <div class="article-meta">
+                        <span class="article-date"><i class="fas fa-calendar"></i> 15 Jan 2025</span>
+                        <span class="article-lecture"><i class="fas fa-clock"></i> 5 min</span>
+                    </div>
+                    <h3><a href="article.html">Comment créer un tunnel de vente qui convertit en 2025</a></h3>
+                    <p>Les éléments essentiels d'un tunnel performant adapté au marché africain.</p>
+                    <a href="article.html" class="article-lien">
+                        Lire <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="article-carte" data-cat="dev-web">
+                <a href="article.html" class="article-image">
+                    <img src="https://placehold.co/600x360/5a9eff/ffffff?text=Dev+Web" alt="Développement web" loading="lazy">
+                    <span class="article-tag">Dev web</span>
+                </a>
+                <div class="article-contenu">
+                    <div class="article-meta">
+                        <span class="article-date"><i class="fas fa-calendar"></i> 22 Jan 2025</span>
+                        <span class="article-lecture"><i class="fas fa-clock"></i> 7 min</span>
+                    </div>
+                    <h3><a href="article.html">5 erreurs à éviter lors de la création de votre site web</a></h3>
+                    <p>Les erreurs les plus fréquentes des débutants et comment les éviter.</p>
+                    <a href="article.html" class="article-lien">
+                        Lire <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="article-carte" data-cat="design">
+                <a href="article.html" class="article-image">
+                    <img src="https://placehold.co/600x360/f5b042/ffffff?text=UI/UX+Design" alt="Design" loading="lazy">
+                    <span class="article-tag">Design</span>
+                </a>
+                <div class="article-contenu">
+                    <div class="article-meta">
+                        <span class="article-date"><i class="fas fa-calendar"></i> 5 Fév 2025</span>
+                        <span class="article-lecture"><i class="fas fa-clock"></i> 6 min</span>
+                    </div>
+                    <h3><a href="article.html">Figma pour débutants : créer sa première interface en 1h</a></h3>
+                    <p>Guide pratique pour prendre en main Figma et créer votre première maquette.</p>
+                    <a href="article.html" class="article-lien">
+                        Lire <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="article-carte" data-cat="business">
+                <a href="article.html" class="article-image">
+                    <img src="https://placehold.co/600x360/22c55e/ffffff?text=Business" alt="Business" loading="lazy">
+                    <span class="article-tag">Business</span>
+                </a>
+                <div class="article-contenu">
+                    <div class="article-meta">
+                        <span class="article-date"><i class="fas fa-calendar"></i> 12 Fév 2025</span>
+                        <span class="article-lecture"><i class="fas fa-clock"></i> 4 min</span>
+                    </div>
+                    <h3><a href="article.html">Comment trouver ses premiers clients en freelance en Afrique</a></h3>
+                    <p>Stratégies concrètes pour décrocher vos premières missions freelance.</p>
+                    <a href="article.html" class="article-lien">
+                        Lire <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="article-carte" data-cat="marketing">
+                <a href="article.html" class="article-image">
+                    <img src="https://placehold.co/600x360/a07cff/ffffff?text=Copywriting" alt="Copywriting" loading="lazy">
+                    <span class="article-tag">Marketing</span>
+                </a>
+                <div class="article-contenu">
+                    <div class="article-meta">
+                        <span class="article-date"><i class="fas fa-calendar"></i> 20 Fév 2025</span>
+                        <span class="article-lecture"><i class="fas fa-clock"></i> 8 min</span>
+                    </div>
+                    <h3><a href="article.html">Les bases du copywriting pour vendre en ligne</a></h3>
+                    <p>Apprenez à écrire des textes qui persuadent et convertissent vos visiteurs.</p>
+                    <a href="article.html" class="article-lien">
+                        Lire <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="article-carte" data-cat="dev-web">
+                <a href="article.html" class="article-image">
+                    <img src="https://placehold.co/600x360/5a9eff/ffffff?text=SEO" alt="SEO" loading="lazy">
+                    <span class="article-tag">Dev web</span>
+                </a>
+                <div class="article-contenu">
+                    <div class="article-meta">
+                        <span class="article-date"><i class="fas fa-calendar"></i> 1 Mar 2025</span>
+                        <span class="article-lecture"><i class="fas fa-clock"></i> 9 min</span>
+                    </div>
+                    <h3><a href="article.html">SEO pour débutants : référencer son site en 2025</a></h3>
+                    <p>Les techniques SEO essentielles pour apparaître en premier sur Google.</p>
+                    <a href="article.html" class="article-lien">
+                        Lire <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Message aucun résultat -->
+        <div class="aucun-article cache" id="aucunArticle">
+            <i class="fas fa-newspaper"></i>
+            <p>Aucun article dans cette catégorie.</p>
+            <span>D'autres articles arrivent bientôt !</span>
+        </div>
+
+    </div>
+</section>
+
+<!-- ========== NEWSLETTER ========== -->
+<section class="newsletter">
+    <div class="conteneur">
+        <div class="newsletter-contenu apparition">
+            <div class="newsletter-texte">
+                <h2>Restez <span class="texte-gradient-violet">informé</span></h2>
+                <p>Recevez mes derniers articles et conseils directement dans votre boîte mail.</p>
+            </div>
+            <form class="newsletter-form" id="newsletterForm">
+                <input type="email" placeholder="Votre adresse email" required>
+                <button type="submit">
+                    S'abonner <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+    <div class="conteneur">
+        <div class="footer-grille">
+            <div class="footer-col">
+                <h3>Carlos<span>Kouye</span></h3>
+                <p>Développeur web, funnel builder et graphiste basé au Bénin.</p>
+                <div class="reseaux-footer">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/22900000000" aria-label="WhatsApp" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="index.html">Accueil</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="offres.html">Offres</a></li>
+                    <li><a href="realisations.html">Réalisations</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Catégories</h4>
+                <ul>
+                    <li><a href="blog.html">Marketing</a></li>
+                    <li><a href="blog.html">Dev web</a></li>
+                    <li><a href="blog.html">Design</a></li>
+                    <li><a href="blog.html">Business</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <div class="info-contact"><i class="fas fa-envelope"></i> contact@carloskouye.com</div>
+                <div class="info-contact"><i class="fab fa-whatsapp"></i> +229 00 00 00 00</div>
+                <div class="info-contact"><i class="fas fa-map-marker-alt"></i> Cotonou, Bénin</div>
+                <a href="contact.html" class="btn-primaire" style="margin-top:16px; font-size:0.82rem; padding:8px 20px;">Me contacter</a>
+            </div>
+        </div>
+        <div class="footer-bas">
+            <p>&copy; 2025 <span>Carlos Kouye</span>. Tous droits réservés.</p>
+            <p>Fait avec <i class="fas fa-heart" style="color:#a07cff;"></i> au Bénin</p>
+        </div>
+    </div>
+</footer>
+
+<a href="https://wa.me/22900000000" class="whatsapp-flottant" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+</a>
+<button class="retour-haut" aria-label="Retour en haut">
+    <i class="fas fa-chevron-up"></i>
+</button>
+
+<script src="js/main.js"></script>
+<script src="js/blog.js"></script>
+</body>
+</html>

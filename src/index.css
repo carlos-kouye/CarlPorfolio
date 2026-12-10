@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #f9f8f6;
+    --bg-surface: #ffffff;
+    --bg-alt: #f1efe9;
+    --border-subtle: #e4e0d8;
+    --text-primary: #0d0d14;
+    --text-muted: #525866;
+    --accent-violet: #7c3aed;
+    --accent-blue: #7c3aed;
+    --accent-gold: #c8820a;
+  }
+
+  .dark {
+    --bg-canvas: #09090d;
+    --bg-surface: #15151f;
+    --bg-alt: #101017;
+    --border-subtle: #262636;
+    --text-primary: #f8fafc;
+    --text-muted: #9ca3af;
+    --accent-violet: #9d7bff;
+    --accent-blue: #9d7bff;
+    --accent-gold: #f5b042;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color 0.25s ease, color 0.25s ease;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    text-wrap: balance;
+  }
+}
+
+.font-display {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.font-body {
+  font-family: 'Inter', sans-serif;
+}
+
+.font-script {
+  font-family: 'Matura MT Script Capitals', 'Dancing Script', cursive;
+}
+
+.font-mono-nums {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-brand-gradient {
+  color: #9d7bff;
+}
+
+:root:not(.dark) .text-brand-gradient {
+  color: #7c3aed;
+}
+
+.text-gold-gradient {
+  background: linear-gradient(135deg, #f5b042 0%, #f59042 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root:not(.dark) .text-gold-gradient {
+  background: linear-gradient(135deg, #c8820a 0%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn-brand-gradient {
+  background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+  color: #ffffff;
+}
+
+.btn-brand-gradient:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 12px 28px rgba(124, 58, 237, 0.35);
+}
+
+@keyframes heroDezoom {
+  0% {
+    transform: scale(1.55);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+.animate-hero-dezoom {
+  animation: heroDezoom 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(12px, -16px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 9s ease-in-out infinite;
+}
+
+@keyframes blinkCursor {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.animate-cursor-blink {
+  animation: blinkCursor 0.8s step-end infinite;
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 22s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-float-slow,
+  .animate-cursor-blink,
+  .animate-spin-slow,
+  .animate-hero-dezoom {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

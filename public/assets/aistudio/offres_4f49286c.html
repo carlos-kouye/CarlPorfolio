@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offres & Tarifs | Carlos Kouye</title>
+    <meta name="description" content="Découvrez les offres et tarifs de Carlos Kouye pour vos projets web, tunnels de vente et créations graphiques.">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/offres.css">
+</head>
+<body>
+
+<!-- ========== LOADER ========== -->
+<div class="loader-page">
+    <div class="loader-cercle"></div>
+</div>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar">
+    <div class="logo">
+        <a href="index.html">
+            <span class="logo-texte">Carlos<span>Kouye</span></span>
+        </a>
+    </div>
+    <ul class="liens-nav">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="offres.html" class="actif">Offres</a></li>
+        <li><a href="realisations.html">Réalisations</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="actions-nav">
+        <button id="btnTheme" class="btn-theme" aria-label="Changer le thème">
+            <i class="fas fa-moon"></i>
+        </button>
+        <a href="contact.html" class="btn-contacter">
+            <i class="fas fa-paper-plane"></i> Me contacter
+        </a>
+        <button class="burger" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<!-- ========== EN-TÊTE PAGE ========== -->
+<section class="page-entete">
+    <div class="page-entete-fond" aria-hidden="true">
+        <div class="entete-orbe entete-orbe-1"></div>
+        <div class="entete-orbe entete-orbe-2"></div>
+    </div>
+    <div class="conteneur">
+        <div class="page-entete-contenu apparition">
+            <span class="badge-section">Tarifs & offres</span>
+            <h1 class="page-entete-titre">
+                Des offres <span class="texte-gradient-violet">transparentes</span>
+            </h1>
+            <p class="page-entete-desc">
+                Des tarifs clairs et adaptés aux entrepreneurs francophones. Choisissez la formule qui correspond à votre projet.
+            </p>
+            <div class="fil-ariane">
+                <a href="index.html">Accueil</a>
+                <i class="fas fa-chevron-right"></i>
+                <span>Offres</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== TOGGLE CATÉGORIES ========== -->
+<section class="offres-section">
+    <div class="conteneur">
+
+        <!-- Toggle -->
+        <div class="offres-toggle apparition">
+            <button class="toggle-btn actif" data-categorie="web">
+                <i class="fas fa-code"></i> Développement web
+            </button>
+            <button class="toggle-btn" data-categorie="tunnel">
+                <i class="fas fa-funnel-dollar"></i> Tunnels de vente
+            </button>
+            <button class="toggle-btn" data-categorie="design">
+                <i class="fas fa-robot"></i> Design + IA & Shooting
+            </button>
+            <button class="toggle-btn" data-categorie="formations">
+            <i class="fas fa-graduation-cap"></i> Formations & Produits
+            </button>
+        </div>
+
+        <!-- Offres développement web -->
+        <div class="offres-grille" id="offres-web">
+            <div class="offre-carte apparition delai-1">
+                <div class="offre-entete">
+                    <span class="offre-badge">Starter</span>
+                    <h3>Site vitrine</h3>
+                    <div class="offre-prix">
+                        <span class="prix-montant">100 000</span>
+                        <span class="prix-devise">FCFA</span>
+                    </div>
+                    <p class="offre-desc">Idéal pour démarrer votre présence en ligne avec un site simple et professionnel.</p>
+                </div>
+                <ul class="offre-features">
+                    <li><i class="fas fa-check"></i> 3 à 5 pages</li>
+                    <li><i class="fas fa-check"></i> Design responsive</li>
+                    <li><i class="fas fa-check"></i> Formulaire de contact</li>
+                    <li><i class="fas fa-check"></i> Optimisation SEO basique</li>
+                    <li><i class="fas fa-check"></i> Délai : 7 jours</li>
+                    <li><i class="fas fa-check"></i> 2 révisions incluses</li>
+                    <li class="offre-feature-off"><i class="fas fa-times"></i> Animations avancées</li>
+                    <li class="offre-feature-off"><i class="fas fa-times"></i> Blog intégré</li>
+                </ul>
+                <a href="contact.html" class="btn-offre-secondaire">Démarrer <i class="fas fa-arrow-right"></i></a>
+            </div>
+
+            <div class="offre-carte offre-populaire apparition delai-2">
+                <div class="offre-populaire-badge">⭐ Populaire</div>
+                <div class="offre-entete">
+                    <span class="offre-badge">Pro</span>
+                    <h3>Site complet</h3>
+                    <div class="offre-prix">
+                        <span class="prix-montant">200 000</span>
+                        <span class="prix-devise">FCFA</span>
+                    </div>
+                    <p class="offre-desc">Un site web complet et performant avec toutes les fonctionnalités pour votre business.</p>
+                </div>
+                <ul class="offre-features">
+                    <li><i class="fas fa-check"></i> 5 à 10 pages</li>
+                    <li><i class="fas fa-check"></i> Design premium responsive</li>
+                    <li><i class="fas fa-check"></i> Animations au scroll</li>
+                    <li><i class="fas fa-check"></i> SEO optimisé</li>
+                    <li><i class="fas fa-check"></i> Mode clair/sombre</li>
+                    <li><i class="fas fa-check"></i> Délai : 14 jours</li>
+                    <li><i class="fas fa-check"></i> 5 révisions incluses</li>
+                    <li><i class="fas fa-check"></i> Formation à l'utilisation</li>
+                </ul>
+                <a href="contact.html" class="btn-offre-primaire">Démarrer <i class="fas fa-arrow-right"></i></a>
+            </div>
+
+            <div class="offre-carte apparition delai-3">
+                <div class="offre-entete">
+                    <span class="offre-badge">Premium</span>
+                    <h3>Site sur mesure</h3>
+                    <div class="offre-prix">
+                        <span class="prix-montant">Sur devis</span>
+                    </div>
+                    <p class="offre-desc">Solution complète sur-mesure pour les projets complexes avec fonctionnalités avancées.</p>
+                </div>
+                <ul class="offre-features">
+                    <li><i class="fas fa-check"></i> Pages illimitées</li>
+                    <li><i class="fas fa-check"></i> Design 100% personnalisé</li>
+                    <li><i class="fas fa-check"></i> Backend PHP/MySQL</li>
+                    <li><i class="fas fa-check"></i> Espace membre</li>
+                    <li><i class="fas fa-check"></i> Tableau de bord admin</li>
+                    <li><i class="fas fa-check"></i> Délai : selon projet</li>
+                    <li><i class="fas fa-check"></i> Révisions illimitées</li>
+                    <li><i class="fas fa-check"></i> Maintenance incluse 1 mois</li>
+                </ul>
+                <a href="contact.html" class="btn-offre-secondaire">Demander un devis <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <!-- Offres tunnels de vente -->
+        <div class="offres-grille cache" id="offres-tunnel">
+            <div class="offre-carte apparition delai-1">
+                <div class="offre-entete">
+                    <span class="offre-badge">Starter</span>
+                    <h3>Page de capture</h3>
+                    <div class="offre-prix">
+                        <span class="prix-montant">50 000</span>
+                        <span class="prix-devise">FCFA</span>
+                    </div>
+                    <p class="offre-desc">Une page de capture simple pour collecter des leads et construire votre liste email.</p>
+                </div>
+                <ul class="offre-features">
+                    <li><i class="fas fa-check"></i> 1 page de capture</li>
+                    <li><i class="fas fa-check"></i> Formulaire opt-in</li>
+                    <li><i class="fas fa-check"></i> Design responsive</li>
+                    <li><i class="fas fa-check"></i> Intégration email</li>
+                    <li><i class="fas fa-check"></i> Délai : 3 jours</li>
+                    <li><i class="fas fa-check"></i> 2 révisions</li>
+                    <li class="offre-feature-off"><i class="fas fa-times"></i> Copywriting inclus</li>
+                    <li class="offre-feature-off"><i class="fas fa-times"></i> Page de remerciement</li>
+                </ul>
+                <a href="contact.html" class="btn-offre-secondaire">Démarrer <i class="fas fa-arrow-right"></i></a>
+            </div>
+
+            <div class="offre-carte offre-populaire apparition delai-2">
+                <div class="offre-populaire-badge">⭐ Populaire</div>
+                <div class="offre-entete">
+                    <span class="offre-badge">Pro</span>
+                    <h3>Tunnel complet</h3>
+                    <div class="offre-prix">
+                        <span class="prix-montant">150 000</span>
+                        <span class="prix-devise">FCFA</span>
+                    </div>
+                    <p class="offre-desc">Tunnel de vente complet optimisé pour convertir vos visiteurs en clients payants.</p>
+                </div>
+                <ul class="offre-features">
+                    <li><i class="fas fa-check"></i> Page de vente complète</li>
+                    <li><i class="fas fa-check"></i> Page de capture</li>
+                    <li><i class="fas fa-check"></i> Page de remerciement</li>
+                    <li><i class="fas fa-check"></i> Copywriting inclus</li>
+                    <li><i class="fas fa-check"></i> Intégration paiement</li>
+                    <li><i class="fas fa-check"></i> Délai : 7 jours</li>
+                    <li><i class="fas fa-check"></i> 5 révisions</li>
+                    <li><i class="fas fa-check"></i> Formation systeme.io</li>
+                </ul>
+                <a href="contact.html" class="btn-offre-primaire">Démarrer <i class="fas fa-arrow-right"></i></a>
+            </div>
+
+            <div class="offre-carte apparition delai-3">
+                <div class="offre-entete">
+                    <span class="offre-badge">Premium</span>
+                    <h3>Tunnel webinaire</h3>
+                    <div class="offre-prix">
+                        <span class="prix-montant">250 000</span>
+                        <span class="prix-devise">FCFA</span>
+                    </div>
+                    <p class="offre-desc">Tunnel webinaire ou formation complet avec séquences email automatisées.</p>
+                </div>
+                <ul class="offre-features">
+                    <li><i class="fas fa-check"></i> Page d'inscription webinaire</li>
+                    <li><i class="fas fa-check"></i> Page de vente formation</li>
+                    <li><i class="fas fa-check"></i> Séquence email (5 emails)</li>
+                    <li><i class="fas fa-check"></i> Page de confirmation</li>
+                    <li><i class="fas fa-check"></i> Copywriting complet</li>
+                    <li><i class="fas fa-check"></i> Délai : 14 jours</li>
+                    <li><i class="fas fa-check"></i> Révisions illimitées</li>
+                    <li><i class="fas fa-check"></i> Suivi 30 jours</li>
+                </ul>
+                <a href="contact.html" class="btn-offre-secondaire">Démarrer <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <!-- Offres Design + IA & Shooting -->
+        <div class="offres-grille cache" id="offres-design">
+            <div class="offre-carte apparition delai-1">
+                <div class="offre-entete">
+                    <span class="offre-badge">Starter</span>
+                    <h3>Pack visuels IA</h3>
+                    <div class="offre-prix">
+                        <span class="prix-montant">30 000</span>
+                        <span class="prix-devise">FCFA</span>
+                    </div>
+                    <p class="offre-desc">Pack de visuels créés avec IA pour vos réseaux sociaux et publications.</p>
+                </div>
+                <ul class="offre-features">
+                    <li><i class="fas fa-check"></i> 5 visuels réseaux sociaux</li>
+                    <li><i class="fas fa-check"></i> Formats adaptés (FB, IG)</li>
+                    <li><i class="fas fa-check"></i> Créations assistées par IA</li>
+                    <li><i class="fas fa-check"></i> Fichiers HD livrés</li>
+                    <li><i class="fas fa-check"></i> Délai : 2 jours</li>
+                    <li><i class="fas fa-check"></i> 2 révisions</li>
+                    <li class="offre-feature-off"><i class="fas fa-times"></i> Shooting IA inclus</li>
+                    <li class="offre-feature-off"><i class="fas fa-times"></i> Identité visuelle</li>
+                </ul>
+                <a href="contact.html" class="btn-offre-secondaire">Démarrer <i class="fas fa-arrow-right"></i></a>
+            </div>
+
+            <div class="offre-carte offre-populaire apparition delai-2">
+                <div class="offre-populaire-badge">⭐ Populaire</div>
+                <div class="offre-entete">
+                    <span class="offre-badge">Pro</span>
+                    <h3>Shooting IA Pro</h3>
+                    <div class="offre-prix">
+                        <span class="prix-montant">60 000</span>
+                        <span class="prix-devise">FCFA</span>
+                    </div>
+                    <p class="offre-desc">Photos et portraits professionnels générés par IA pour votre image de marque.</p>
+                </div>
+                <ul class="offre-features">
+                    <li><i class="fas fa-check"></i> 10 photos IA premium</li>
+                    <li><i class="fas fa-check"></i> Portraits professionnels</li>
+                    <li><i class="fas fa-check"></i> Photos produits IA</li>
+                    <li><i class="fas fa-check"></i> Arrière-plans personnalisés</li>
+                    <li><i class="fas fa-check"></i> Fichiers HD livrés</li>
+                    <li><i class="fas fa-check"></i> Délai : 3 jours</li>
+                    <li><i class="fas fa-check"></i> 5 révisions</li>
+                    <li><i class="fas fa-check"></i> Droits d'utilisation inclus</li>
+                </ul>
+                <a href="contact.html" class="btn-offre-primaire">Démarrer <i class="fas fa-arrow-right"></i></a>
+            </div>
+
+            <div class="offre-carte apparition delai-3">
+                <div class="offre-entete">
+                    <span class="offre-badge">Premium</span>
+                    <h3>Identité visuelle + IA</h3>
+                    <div class="offre-prix">
+                        <span class="prix-montant">100 000</span>
+                        <span class="prix-devise">FCFA</span>
+                    </div>
+                    <p class="offre-desc">Identité visuelle complète combinant design traditionnel et IA générative.</p>
+                </div>
+                <ul class="offre-features">
+                    <li><i class="fas fa-check"></i> Logo + variantes</li>
+                    <li><i class="fas fa-check"></i> Palette de couleurs</li>
+                    <li><i class="fas fa-check"></i> 10 visuels réseaux IA</li>
+                    <li><i class="fas fa-check"></i> Shooting IA (5 photos)</li>
+                    <li><i class="fas fa-check"></i> Bannières & affiches</li>
+                    <li><i class="fas fa-check"></i> Délai : 10 jours</li>
+                    <li><i class="fas fa-check"></i> Révisions illimitées</li>
+                    <li><i class="fas fa-check"></i> Guide de marque PDF</li>
+                </ul>
+                <a href="contact.html" class="btn-offre-secondaire">Demander un devis <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <!-- Offres formations & produits -->
+        <div class="offres-grille cache" id="offres-formations">
+
+            <!-- Start Business Pack EN PREMIER -->
+            <div class="offre-carte offre-populaire apparition delai-1">
+                <div class="offre-populaire-badge"> Bientôt disponible</div>
+                <div class="offre-entete">
+                    <span class="offre-badge">Ebook</span>
+                    <h3>Start Business Pack</h3>
+                    <div class="offre-prix">
+                         <span class="prix-montant">5 000</span>
+                         <span class="prix-devise">FCFA</span>
+                    </div>
+                    <p class="offre-desc">Le guide complet pour lancer et développer votre business en ligne depuis l'Afrique.</p>
+                </div>
+                <ul class="offre-features">
+                    <li><i class="fas fa-check"></i> Stratégie business complète</li>
+                    <li><i class="fas fa-check"></i> Plan d'action étape par étape</li>
+                    <li><i class="fas fa-check"></i> Outils et ressources inclus</li>
+                    <li><i class="fas fa-check"></i> Accès immédiat PDF</li>
+                    <li><i class="fas fa-check"></i> Mises à jour gratuites</li>
+                </ul>
+                <a href="contact.html" class="btn-offre-primaire">
+                    Acheter <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Guide Funnel Builder -->
+            <div class="offre-carte apparition delai-2">
+                <div class="offre-entete">
+                    <span class="offre-badge">Ebook</span>
+                    <h3>Guide du Funnel Builder</h3>
+                    <div class="offre-prix">
+                        <span class="prix-montant">Bientôt</span>
+                    </div>
+                    <p class="offre-desc">Apprenez à créer des tunnels de vente qui convertissent sur Systeme.io.</p>
+                </div>
+                <ul class="offre-features">
+                    <li><i class="fas fa-check"></i> 50+ pages de contenu</li>
+                    <li><i class="fas fa-check"></i> Exemples concrets</li>
+                    <li><i class="fas fa-check"></i> Templates inclus</li>
+                    <li><i class="fas fa-check"></i> Accès immédiat PDF</li>
+                    <li><i class="fas fa-check"></i> Mises à jour gratuites</li>
+                </ul>
+                <a href="contact.html" class="btn-offre-secondaire">
+                    Être notifié <i class="fas fa-bell"></i>
+                </a>
+            </div>
+
+            <!-- Formation Dev Web -->
+            <div class="offre-carte apparition delai-3">
+                <div class="offre-entete">
+                    <span class="offre-badge">Formation</span>
+                    <h3>Formation Dev Web Débutant</h3>
+                    <div class="offre-prix">
+                        <span class="prix-montant">Bientôt</span>
+                    </div>
+                    <p class="offre-desc">Formation complète pour apprendre le développement web de zéro à professionnel.</p>
+                </div>
+                <ul class="offre-features">
+                    <li><i class="fas fa-check"></i> HTML, CSS, JavaScript</li>
+                    <li><i class="fas fa-check"></i> Projets pratiques</li>
+                    <li><i class="fas fa-check"></i> Accès à vie</li>
+                    <li><i class="fas fa-check"></i> Communauté privée</li>
+                    <li><i class="fas fa-check"></i> Certificat inclus</li>
+                </ul>
+                <a href="contact.html" class="btn-offre-secondaire">
+                    Être notifié <i class="fas fa-bell"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ========== GARANTIES ========== -->
+<section class="garanties">
+    <div class="conteneur">
+        <div class="en-tete-section">
+            <span class="badge-section">Mes engagements</span>
+            <h2 class="titre-section">Ce que je <span class="texte-gradient-violet">garantis</span></h2>
+        </div>
+        <div class="garanties-grille">
+            <div class="garantie-carte apparition delai-1">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Satisfaction garantie</h3>
+                <p>Révisions jusqu'à votre satisfaction totale. Votre projet correspond à vos attentes ou on recommence.</p>
+            </div>
+            <div class="garantie-carte apparition delai-2">
+                <i class="fas fa-clock"></i>
+                <h3>Délais respectés</h3>
+                <p>Je livre dans les délais convenus. En cas de retard de ma part, des compensations sont prévues.</p>
+            </div>
+            <div class="garantie-carte apparition delai-3">
+                <i class="fas fa-lock"></i>
+                <h3>Confidentialité</h3>
+                <p>Vos informations et votre projet restent strictement confidentiels. Accord de non-divulgation possible.</p>
+            </div>
+            <div class="garantie-carte apparition delai-4">
+                <i class="fas fa-tools"></i>
+                <h3>Support après livraison</h3>
+                <p>Assistance technique disponible après livraison pour toute question ou petit ajustement.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== CTA ========== -->
+<section class="cta-offres">
+    <div class="conteneur">
+        <div class="cta-offres-contenu apparition">
+            <h2>Vous ne trouvez pas <span class="texte-gradient-violet">ce qu'il vous faut ?</span></h2>
+            <p>Contactez-moi pour un devis personnalisé adapté à votre projet et votre budget.</p>
+            <a href="contact.html" class="btn-primaire">
+                Demander un devis gratuit <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+    <div class="conteneur">
+        <div class="footer-grille">
+            <div class="footer-col">
+                <h3>Carlos<span>Kouye</span></h3>
+                <p>Développeur web, funnel builder et graphiste basé au Bénin.</p>
+                <div class="reseaux-footer">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/22900000000" aria-label="WhatsApp" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="index.html">Accueil</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="offres.html">Offres</a></li>
+                    <li><a href="realisations.html">Réalisations</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Services</h4>
+                <ul>
+                    <li><a href="services.html">Développement web</a></li>
+                    <li><a href="services.html">Funnel Building</a></li>
+                    <li><a href="services.html">Automatisation emails</a></li>
+                    <li><a href="services.html">Design + IA & Shooting</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <div class="info-contact"><i class="fas fa-envelope"></i> contact@carloskouye.com</div>
+                <div class="info-contact"><i class="fab fa-whatsapp"></i> +229 00 00 00 00</div>
+                <div class="info-contact"><i class="fas fa-map-marker-alt"></i> Cotonou, Bénin</div>
+                <a href="contact.html" class="btn-primaire" style="margin-top:16px; font-size:0.82rem; padding:8px 20px;">Me contacter</a>
+            </div>
+        </div>
+        <div class="footer-bas">
+            <p>&copy; 2025 <span>Carlos Kouye</span>. Tous droits réservés.</p>
+            <p>Fait avec <i class="fas fa-heart" style="color:#a07cff;"></i> au Bénin</p>
+        </div>
+    </div>
+</footer>
+
+<a href="https://wa.me/22900000000" class="whatsapp-flottant" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+</a>
+<button class="retour-haut" aria-label="Retour en haut">
+    <i class="fas fa-chevron-up"></i>
+</button>
+
+<script src="js/main.js"></script>
+<script src="js/offres.js"></script>
+</body>
+</html>
