@@ -93,3 +93,34 @@ Si tu veux en faire un post LinkedIn ou un article sur ton blog, voici l'explica
 3. **La solution en 2 étapes :**
    - Ajouter explicitement `"framework": "vite"`, `"buildCommand": "npm run build"` et `"outputDirectory": "dist"` dans `vercel.json` (en plus de `"rewrites"` pour les routes SPA).
    - Synchroniser le dépôt GitHub, puis relancer un déploiement sur Vercel : Vercel compile alors `src/` dans `dist/index.html` et le site s'affiche immédiatement.
+
+---
+
+## 5. Supabase vs Firebase & Comment relier ta base Supabase
+
+### Pourquoi vois-tu encore des fichiers Firebase dans le projet ?
+- **Dans AI Studio (aperçu ici)** : Firebase (`firebase-applet-config.json`) a été configuré au départ pour que l’aperçu fonctionne immédiatement sans rien installer.
+- **Sur ton vrai site (Vercel)** : la connexion Google Firebase affichait `auth/unauthorized-domain` car le domaine Vercel n’était pas autorisé dans le projet Firebase géré par AI Studio. De plus, tu voulais voir tes tables SQL visuellement et te connecter avec un **e-mail + mot de passe**.
+- **Résultat** : dès que tu renseignes `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` dans Vercel (ou en local), **Firebase est totalement désactivé** et tout passe à 100 % par **ton propre projet Supabase**.
+
+### Pourquoi Supabase affiche parfois « Project ... is paused » ?
+Sur le **plan gratuit (`FREE`)**, Supabase met automatiquement un projet en veille si la base ne reçoit **aucune requête pendant environ 7 jours consécutifs**.
+- **Tes données ne sont pas perdues** : tout reste sauvegardé (tables, comptes, données).
+- **Pour le réactiver** : clique simplement sur le bouton **`Resume project`** sur cet écran et attends 1 à 2 minutes. Les menus *Table Editor*, *SQL Editor* et *Authentication* redeviendront actifs.
+
+### Comment relier tes tables Supabase pour que tout fonctionne (étape par étape)
+1. **Créer les tables** : dans Supabase → **SQL Editor → New Query**, colle tout le fichier `supabase_setup.sql` et clique sur **Run**. Vérifie dans **Table Editor** que tes 7 tables (`services`, `projects`, `articles`, `offers`, `contact_messages`, `site_visits`, `newsletter_subscribers`) apparaissent.
+2. **Créer ton accès Admin (E-mail + Mot de passe)** :
+   - Va dans **Authentication → Providers → Email** et désactive **Allow new users to sign up** (pour empêcher les visiteurs de créer un compte).
+   - Va dans **Authentication → Users → Add user → Create new user**, entre ton e-mail et le mot de passe de ton choix, et coche **Auto Confirm User**.
+3. **Récupérer tes 2 clés Supabase** :
+   - Va dans **Project Settings** (tout en bas à gauche) → **API** (ou clique sur **Connect** en haut).
+   - Copie le **Project URL** (`https://xxxx.supabase.co`) et la clé publique **anon public** (`eyJ...`).
+4. **Relier au code / à Vercel** :
+   - **Sur Vercel** : va dans ton projet Vercel → **Settings → Environment Variables**, ajoute :
+     - `VITE_SUPABASE_URL` = ton *Project URL*
+     - `VITE_SUPABASE_ANON_KEY` = ta clé *anon public*
+     Puis clique sur **Deployments → Redeploy** (ou fais un nouveau push GitHub).
+   - **En local (VS Code)** : crée un fichier `.env.local` à la racine avec ces deux mêmes lignes (`.env.local` est ignoré par `.gitignore`, il ne sera pas envoyé sur GitHub).
+5. **Remplir tes tables en 1 clic** : ouvre `https://ton-site.vercel.app/admin`, connecte-toi avec ton e-mail + mot de passe, puis clique sur **Initialiser les données par défaut**. Toutes tes tables Supabase se remplissent automatiquement !
+
