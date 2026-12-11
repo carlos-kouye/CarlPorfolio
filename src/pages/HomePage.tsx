@@ -194,7 +194,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
               <div className="inline-flex items-center gap-6 sm:gap-8 pt-5 border-t border-white/20 md:border-[#e4e0d8] dark:border-white/10">
                 <div className="flex flex-col">
                   <span className="font-display text-2xl sm:text-[26px] font-extrabold font-mono-nums text-white md:text-[#0d0d14] dark:text-white leading-none">
-                    {Math.max(10, projects.length)}
+                    5
                     <span className="text-[#f5b042] md:text-[#c8820a] dark:text-[#f5b042] text-lg font-bold">
                       +
                     </span>
@@ -362,7 +362,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 py-5 border-y border-[#e4e0d8] dark:border-[#262636] mb-8">
                 {[
-                  { value: `${Math.max(10, projects.length)}+`, label: t.about.statProjects },
+                  { value: '5+', label: t.about.statProjects },
                   { value: '100%', label: t.about.statSatisfaction },
                   { value: '48h', label: t.about.statDelay },
                   { value: `${services.length}`, label: t.about.statSkills },
@@ -417,7 +417,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
               >
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-5">
-                    <span className="font-display text-3xl font-extrabold font-mono-nums leading-none text-[#0d0d14]/15 dark:text-white/15">
+                    <span className="font-display text-3xl font-extrabold font-mono-nums leading-none text-[#c8820a]/30 dark:text-[#f5b042]/28">
                       0{idx + 1}.
                     </span>
                     <div className="w-12 h-12 rounded-xl bg-[#7c3aed]/10 dark:bg-[#9d7bff]/15 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#9d7bff] flex items-center justify-center shrink-0">

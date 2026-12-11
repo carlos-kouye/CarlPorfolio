@@ -35,7 +35,7 @@ export function ServicesPage({ services, onNavigate }: ServicesPageProps) {
           >
             <div className={`lg:col-span-7 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
               <div className="flex items-center gap-3 mb-4">
-                <span className="font-display font-mono-nums text-2xl font-extrabold text-[#0d0d14]/15 dark:text-white/15">
+                <span className="font-display font-mono-nums text-2xl font-extrabold text-[#c8820a]/30 dark:text-[#f5b042]/28">
                   0{idx + 1}.
                 </span>
                 <div className="w-11 h-11 rounded-xl bg-[#7c3aed]/10 dark:bg-[#9d7bff]/15 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#9d7bff] flex items-center justify-center">
