@@ -438,6 +438,46 @@ export async function fetchAdminServices(): Promise<ServiceItem[]> {
   }
 }
 
+export async function fetchAdminProjects(): Promise<ProjectItem[]> {
+  if (isSupabaseEnabled && supabase) {
+    const { data, error } = await supabase.from('projects').select('*').limit(60);
+    if (error) throw new Error(error.message);
+    return ((data as Row[]) || []).map(mapProjectRow);
+  }
+
+  const path = 'projects';
+  try {
+    const snap = await getDocs(query(collection(db, path), limit(60)));
+    if (snap.empty) return [];
+    return snap.docs.map((d) => ({ ...(d.data() as Omit<ProjectItem, 'id'>), id: d.id }));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function fetchAdminOffers(): Promise<OfferItem[]> {
+  if (isSupabaseEnabled && supabase) {
+    const { data, error } = await supabase
+      .from('offers')
+      .select('*')
+      .order('sort_order', { ascending: true })
+      .limit(40);
+    if (error) throw new Error(error.message);
+    return ((data as Row[]) || []).map(mapOfferRow);
+  }
+
+  const path = 'offers';
+  try {
+    const snap = await getDocs(query(collection(db, path), limit(40)));
+    if (snap.empty) return [];
+    return snap.docs
+      .map((d) => ({ ...(d.data() as Omit<OfferItem, 'id'>), id: d.id }))
+      .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
 export async function fetchAdminArticles(): Promise<ArticleItem[]> {
   if (isSupabaseEnabled && supabase) {
     const { data, error } = await supabase.from('articles').select('*').limit(50);
@@ -882,106 +922,136 @@ export async function deleteOfferItem(id: string): Promise<void> {
   }
 }
 
-export async function seedInitialPortfolioData(): Promise<void> {
+export async function seedMissingCatalogDefaults(missing: {
+  services: boolean;
+  projects: boolean;
+  articles: boolean;
+  offers: boolean;
+}): Promise<void> {
   if (isSupabaseEnabled && supabase) {
     const nowIso = new Date().toISOString();
 
-    const { error: svcErr } = await supabase.from('services').upsert(
-      DEFAULT_SERVICES.map((s) => ({
-        id: s.id,
-        sort_order: s.order,
-        slug: s.slug,
-        title: s.title,
-        short_desc: s.shortDesc,
-        full_desc: s.fullDesc,
-        icon: s.icon,
-        features: s.features,
-        technologies: s.technologies,
-        visible: s.visible,
-        updated_at: nowIso,
-      })),
-      { onConflict: 'id' },
-    );
-    if (svcErr) throw new Error(svcErr.message);
+    if (missing.services) {
+      const { error } = await supabase.from('services').upsert(
+        DEFAULT_SERVICES.map((s) => ({
+          id: s.id,
+          sort_order: s.order,
+          slug: s.slug,
+          title: s.title,
+          short_desc: s.shortDesc,
+          full_desc: s.fullDesc,
+          icon: s.icon,
+          features: s.features,
+          technologies: s.technologies,
+          visible: s.visible,
+          updated_at: nowIso,
+        })),
+        { onConflict: 'id' },
+      );
+      if (error) throw new Error(error.message);
+    }
 
-    const { error: projErr } = await supabase.from('projects').upsert(
-      DEFAULT_PROJECTS.map((p) => ({
-        id: p.id,
-        service_slug: p.serviceSlug,
-        service_label: p.serviceLabel,
-        sub_category: p.subCategory || '',
-        title: p.title,
-        summary: p.summary,
-        description: p.description,
-        client: p.client,
-        date: p.date,
-        duration: p.duration,
-        technologies: p.technologies,
-        challenges: p.challenges,
-        results: p.results,
-        image_url: p.imageUrl,
-        live_url: p.liveUrl || '',
-        featured: Boolean(p.featured),
-        updated_at: nowIso,
-      })),
-      { onConflict: 'id' },
-    );
-    if (projErr) throw new Error(projErr.message);
+    if (missing.projects) {
+      const { error } = await supabase.from('projects').upsert(
+        DEFAULT_PROJECTS.map((p) => ({
+          id: p.id,
+          service_slug: p.serviceSlug,
+          service_label: p.serviceLabel,
+          sub_category: p.subCategory || '',
+          title: p.title,
+          summary: p.summary,
+          description: p.description,
+          client: p.client,
+          date: p.date,
+          duration: p.duration,
+          technologies: p.technologies,
+          challenges: p.challenges,
+          results: p.results,
+          image_url: p.imageUrl,
+          live_url: p.liveUrl || '',
+          featured: Boolean(p.featured),
+          updated_at: nowIso,
+        })),
+        { onConflict: 'id' },
+      );
+      if (error) throw new Error(error.message);
+    }
 
-    const { error: artErr } = await supabase.from('articles').upsert(
-      DEFAULT_ARTICLES.map((a) => ({
-        id: a.id,
-        title: a.title,
-        category: a.category,
-        excerpt: a.excerpt,
-        content: a.content,
-        date: a.date,
-        read_time: a.readTime,
-        image_url: a.imageUrl,
-        featured: Boolean(a.featured),
-        published: Boolean(a.published),
-        updated_at: nowIso,
-      })),
-      { onConflict: 'id' },
-    );
-    if (artErr) throw new Error(artErr.message);
+    if (missing.articles) {
+      const { error } = await supabase.from('articles').upsert(
+        DEFAULT_ARTICLES.map((a) => ({
+          id: a.id,
+          title: a.title,
+          category: a.category,
+          excerpt: a.excerpt,
+          content: a.content,
+          date: a.date,
+          read_time: a.readTime,
+          image_url: a.imageUrl,
+          featured: Boolean(a.featured),
+          published: Boolean(a.published),
+          updated_at: nowIso,
+        })),
+        { onConflict: 'id' },
+      );
+      if (error) throw new Error(error.message);
+    }
 
-    const { error: offErr } = await supabase.from('offers').upsert(
-      DEFAULT_OFFERS.map((o) => ({
-        id: o.id,
-        category: o.category,
-        tier: o.tier,
-        title: o.title,
-        price: o.price,
-        currency: o.currency || '',
-        description: o.description,
-        features: o.features,
-        popular: Boolean(o.popular),
-        sort_order: o.order,
-        updated_at: nowIso,
-      })),
-      { onConflict: 'id' },
-    );
-    if (offErr) throw new Error(offErr.message);
+    if (missing.offers) {
+      const { error } = await supabase.from('offers').upsert(
+        DEFAULT_OFFERS.map((o) => ({
+          id: o.id,
+          category: o.category,
+          tier: o.tier,
+          title: o.title,
+          price: o.price,
+          currency: o.currency || '',
+          description: o.description,
+          features: o.features,
+          popular: Boolean(o.popular),
+          sort_order: o.order,
+          updated_at: nowIso,
+        })),
+        { onConflict: 'id' },
+      );
+      if (error) throw new Error(error.message);
+    }
     return;
   }
 
   try {
     const batch = writeBatch(db);
-    DEFAULT_SERVICES.forEach((s) => {
-      batch.set(doc(db, 'services', s.id), { ...s, updatedAt: serverTimestamp() });
-    });
-    DEFAULT_PROJECTS.forEach((p) => {
-      batch.set(doc(db, 'projects', p.id), { ...p, updatedAt: serverTimestamp() });
-    });
-    DEFAULT_ARTICLES.forEach((a) => {
-      batch.set(doc(db, 'articles', a.id), { ...a, updatedAt: serverTimestamp() });
-    });
-    DEFAULT_OFFERS.forEach((o) => {
-      batch.set(doc(db, 'offers', o.id), { ...o, updatedAt: serverTimestamp() });
-    });
+    if (missing.services) {
+      DEFAULT_SERVICES.forEach((s) => {
+        batch.set(doc(db, 'services', s.id), { ...s, updatedAt: serverTimestamp() });
+      });
+    }
+    if (missing.projects) {
+      DEFAULT_PROJECTS.forEach((p) => {
+        batch.set(doc(db, 'projects', p.id), { ...p, updatedAt: serverTimestamp() });
+      });
+    }
+    if (missing.articles) {
+      DEFAULT_ARTICLES.forEach((a) => {
+        batch.set(doc(db, 'articles', a.id), { ...a, updatedAt: serverTimestamp() });
+      });
+    }
+    if (missing.offers) {
+      DEFAULT_OFFERS.forEach((o) => {
+        batch.set(doc(db, 'offers', o.id), { ...o, updatedAt: serverTimestamp() });
+      });
+    }
     await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, 'batch_seed');
   }
+}
+
+export async function seedInitialPortfolioData(): Promise<void> {
+  await seedMissingCatalogDefaults({
+    services: true,
+    projects: true,
+    articles: true,
+    offers: true,
+  });
 }

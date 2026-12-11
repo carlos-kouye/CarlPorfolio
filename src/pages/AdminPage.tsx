@@ -46,16 +46,17 @@ import {
   deleteServiceItem,
   fetchAdminArticles,
   fetchAdminMessages,
+  fetchAdminOffers,
+  fetchAdminProjects,
   fetchAdminServices,
   fetchAdminVisits,
   fetchNewsletterSubscribers,
-  fetchPublicOffers,
-  fetchPublicProjects,
   saveArticleItem,
   saveOfferItem,
   saveProjectItem,
   saveServiceItem,
   seedInitialPortfolioData,
+  seedMissingCatalogDefaults,
   updateContactMessageStatus,
 } from '../lib/portfolioApi';
 import type {
@@ -165,15 +166,54 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
     if (!isAdmin) return;
     setLoadingData(true);
     try {
-      const [v, m, s, p, a, o, sub] = await Promise.all([
+      const [v, m, initialS, initialP, initialA, initialO, sub] = await Promise.all([
         fetchAdminVisits(),
         fetchAdminMessages(),
         fetchAdminServices(),
-        fetchPublicProjects(),
+        fetchAdminProjects(),
         fetchAdminArticles(),
-        fetchPublicOffers(),
+        fetchAdminOffers(),
         fetchNewsletterSubscribers(),
       ]);
+
+      let s = initialS;
+      let p = initialP;
+      let a = initialA;
+      let o = initialO;
+
+      const missing = {
+        services: s.length === 0,
+        projects: p.length === 0,
+        articles: a.length === 0,
+        offers: o.length === 0,
+      };
+      const hasAnyMissing =
+        missing.services || missing.projects || missing.articles || missing.offers;
+      const autoSeedKey = `ck_auto_seeded_${authMode}_v1`;
+      let alreadyAutoSeeded = false;
+      try {
+        alreadyAutoSeeded = localStorage.getItem(autoSeedKey) === '1';
+      } catch {
+        alreadyAutoSeeded = false;
+      }
+
+      if (hasAnyMissing && !alreadyAutoSeeded) {
+        await seedMissingCatalogDefaults(missing);
+        try {
+          localStorage.setItem(autoSeedKey, '1');
+        } catch {
+          // ignore storage errors
+        }
+        [s, p, a, o] = await Promise.all([
+          fetchAdminServices(),
+          fetchAdminProjects(),
+          fetchAdminArticles(),
+          fetchAdminOffers(),
+        ]);
+        await onRefreshPublicCatalog();
+        flashBanner('ok', 'Données du portfolio pré-remplies automatiquement dans votre base.');
+      }
+
       setVisits(v);
       setMessages(m);
       setServices(s);
@@ -182,14 +222,23 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
       setOffers(o);
       setSubscribers(sub);
     } catch (err) {
-      flashBanner(
-        'err',
-        err instanceof Error ? err.message : 'Erreur lors du chargement des données.',
-      );
+      const msg = err instanceof Error ? err.message : 'Erreur lors du chargement des données.';
+      if (
+        msg.includes('does not exist') ||
+        msg.includes('Could not find the table') ||
+        msg.includes('schema cache')
+      ) {
+        flashBanner(
+          'err',
+          'Tables Supabase introuvables : exécutez le fichier supabase_setup.sql dans votre Supabase SQL Editor puis cliquez sur Actualiser.',
+        );
+      } else {
+        flashBanner('err', msg);
+      }
     } finally {
       setLoadingData(false);
     }
-  }, [isAdmin]);
+  }, [isAdmin, authMode, onRefreshPublicCatalog]);
 
   useEffect(() => {
     if (isAdmin) {
@@ -363,8 +412,11 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
       await loadAllAdminData();
       await onRefreshPublicCatalog();
       flashBanner('ok', 'Service enregistré.');
-    } catch {
-      flashBanner('err', 'Erreur lors de l’enregistrement du service.');
+    } catch (err) {
+      flashBanner(
+        'err',
+        err instanceof Error ? err.message : 'Erreur lors de l’enregistrement du service.',
+      );
     }
   };
 
@@ -442,8 +494,11 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
       await loadAllAdminData();
       await onRefreshPublicCatalog();
       flashBanner('ok', 'Projet enregistré.');
-    } catch {
-      flashBanner('err', 'Erreur lors de l’enregistrement du projet.');
+    } catch (err) {
+      flashBanner(
+        'err',
+        err instanceof Error ? err.message : 'Erreur lors de l’enregistrement du projet.',
+      );
     }
   };
 
@@ -486,8 +541,11 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
       await loadAllAdminData();
       await onRefreshPublicCatalog();
       flashBanner('ok', 'Article enregistré.');
-    } catch {
-      flashBanner('err', 'Erreur lors de l’enregistrement de l’article.');
+    } catch (err) {
+      flashBanner(
+        'err',
+        err instanceof Error ? err.message : 'Erreur lors de l’enregistrement de l’article.',
+      );
     }
   };
 
@@ -545,8 +603,11 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
       await loadAllAdminData();
       await onRefreshPublicCatalog();
       flashBanner('ok', 'Offre tarifaire enregistrée.');
-    } catch {
-      flashBanner('err', 'Erreur lors de l’enregistrement de l’offre.');
+    } catch (err) {
+      flashBanner(
+        'err',
+        err instanceof Error ? err.message : 'Erreur lors de l’enregistrement de l’offre.',
+      );
     }
   };
 
