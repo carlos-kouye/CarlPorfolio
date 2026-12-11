@@ -9,6 +9,7 @@ interface PageHeaderProps {
   subtitle: string;
   breadcrumbLabel: string;
   onNavigate?: (path: string) => void;
+  withFilters?: boolean;
 }
 
 export function PageHeader({
@@ -18,12 +19,19 @@ export function PageHeader({
   subtitle,
   breadcrumbLabel,
   onNavigate,
+  withFilters = false,
 }: PageHeaderProps) {
   const { lang } = useLanguage();
   const t = getUiCopy(lang);
 
   return (
-    <section className="relative overflow-hidden border-b border-[#e4e0d8] dark:border-[#262636] bg-[#f1efe9]/70 dark:bg-[#0d0d14] min-h-[42svh] sm:min-h-[46svh] flex flex-col justify-center pt-28 pb-10 sm:pt-32 sm:pb-12 text-center">
+    <section
+      className={`relative overflow-hidden border-b border-[#e4e0d8] dark:border-[#262636] bg-[#f1efe9]/70 dark:bg-[#0d0d14] flex flex-col justify-center text-center ${
+        withFilters
+          ? 'min-h-[calc(100svh-76px)] sm:min-h-[calc(100svh-72px)] pt-28 pb-12 sm:pt-32 sm:pb-14'
+          : 'min-h-[42svh] sm:min-h-[46svh] pt-28 pb-10 sm:pt-32 sm:pb-12'
+      }`}
+    >
       {/* Ambient Electric Violet + subtle Gold glow */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <div className="absolute -top-24 left-1/4 w-72 h-72 rounded-full bg-[#7c3aed]/18 dark:bg-[#7c3aed]/18 blur-[85px]" />

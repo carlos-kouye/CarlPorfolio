@@ -40,33 +40,36 @@ export function OffresPage({ offers, onNavigate }: OffresPageProps) {
         subtitle={t.pages.offers.subtitle}
         breadcrumbLabel={t.pages.offers.breadcrumb}
         onNavigate={onNavigate}
+        withFilters
       />
 
       {/* Category Filter Tabs */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-6">
-        <div className="flex flex-wrap justify-center gap-2.5">
-          {categories.map((cat) => {
-            const active = selectedCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
-                  active
-                    ? 'btn-brand-gradient shadow-md'
-                    : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
-                }`}
-              >
-                {cat.label}
-              </button>
-            );
-          })}
+      <section className="border-b border-[#e4e0d8]/70 dark:border-[#262636]/70 bg-[#f9f8f6] dark:bg-[#09090d]">
+        <div className="max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-start sm:justify-center gap-2.5 overflow-x-auto pb-0.5">
+            {categories.map((cat) => {
+              const active = selectedCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                    active
+                      ? 'btn-brand-gradient shadow-md'
+                      : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* Pricing Cards Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
         {filteredOffers.length === 0 ? (
           <div className="rounded-2xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] p-12 text-center">
             <p className="text-sm text-[#566070] dark:text-[#9aa7bd]">

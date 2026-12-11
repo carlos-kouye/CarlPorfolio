@@ -85,34 +85,37 @@ export function BlogPage({ articles, onNavigate }: BlogPageProps) {
         subtitle={t.pages.blog.subtitle}
         breadcrumbLabel={t.pages.blog.breadcrumb}
         onNavigate={onNavigate}
+        withFilters
       />
 
       {/* Category Filters */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-6">
-        <div className="flex flex-wrap justify-center gap-2.5">
-          {categories.map((cat) => {
-            const active = selectedCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
-                  active
-                    ? 'btn-brand-gradient shadow-md'
-                    : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
-                }`}
-              >
-                {cat === 'ALL' ? t.pages.blog.allCategory : cat}
-              </button>
-            );
-          })}
+      <section className="border-b border-[#e4e0d8]/70 dark:border-[#262636]/70 bg-[#f9f8f6] dark:bg-[#09090d]">
+        <div className="max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-start sm:justify-center gap-2.5 overflow-x-auto pb-0.5">
+            {categories.map((cat) => {
+              const active = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                    active
+                      ? 'btn-brand-gradient shadow-md'
+                      : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
+                  }`}
+                >
+                  {cat === 'ALL' ? t.pages.blog.allCategory : cat}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* Featured Article (shown in ALL view) */}
       {selectedCategory === 'ALL' && featuredArticle && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-10">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10">
           <div className="rounded-2xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-sm">
             <button
               type="button"

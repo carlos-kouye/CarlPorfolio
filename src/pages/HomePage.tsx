@@ -100,7 +100,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
             setMobileZoomKey((k) => k + 1);
           }
         }}
-        className="relative overflow-hidden bg-[#09090d] md:bg-[#f9f8f6] dark:bg-[#09090d] min-h-[calc(100svh-60px)] flex items-center md:items-end pt-24 md:pt-28 pb-12 md:pb-0"
+        className="relative overflow-hidden bg-[#09090d] md:bg-[#f9f8f6] dark:bg-[#09090d] pt-24 md:pt-24 pb-12 md:pb-0"
       >
         {/* Mobile Full-Bleed Portrait Background with Zoom → Dezoom (low opacity for crisp readability) */}
         <div
@@ -252,7 +252,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                   className="absolute bottom-10 w-[270px] h-[270px] sm:w-[310px] sm:h-[310px] rounded-full border border-[#c8820a]/25 dark:border-[#f5b042]/22"
                 />
 
-                <div className="relative z-10 w-[340px] sm:w-[400px] h-[440px] lg:h-[510px] xl:h-[540px] flex items-end justify-center">
+                <div className="relative z-10 w-[330px] sm:w-[390px] h-[420px] lg:h-[470px] flex items-end justify-center">
                   <img
                     src={HERO_PORTRAIT_IMG}
                     alt="Carlos Kouye, développeur web, funnel builder et designer IA à Cotonou"

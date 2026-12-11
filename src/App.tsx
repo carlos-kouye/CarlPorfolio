@@ -93,11 +93,11 @@ function PortfolioShell() {
 
   useEffect(() => {
     const defaultOgImg = `${window.location.origin}/og-preview.jpg`;
-    let pageTitle = 'Carlos Kouye | Développeur Web, Tunnels de Vente & IA';
+    let pageTitle = 'Carlos Kouye | Développeur Web, Tunnels de Vente & SEO';
     let pageDesc =
-      'Portfolio de Carlos Kouye à Cotonou : sites web, apps mobiles, tunnels de vente, design IA, automatisation et maintenance. Demandez votre devis.';
+      'Portfolio de Carlos Kouye à Cotonou : sites web, apps mobiles, tunnels de vente, design IA, référencement SEO et maintenance. Demandez votre devis.';
     let pageImage = defaultOgImg;
-    let pageImageAlt = 'Carlos Kouye — Développeur Web, Tunnels de Vente et Design IA à Cotonou';
+    let pageImageAlt = 'Carlos Kouye — Développeur Web, Tunnels de Vente et SEO à Cotonou';
     let ogType = 'website';
     let matchedArticle: ArticleItem | undefined;
     let matchedProject: ProjectItem | undefined;
@@ -106,9 +106,9 @@ function PortfolioShell() {
       pageTitle = 'Administration | Carlos Kouye';
       pageDesc = 'Espace d’administration privé du portfolio Carlos Kouye.';
     } else if (pathname === '/services') {
-      pageTitle = 'Services Web, Mobile, Tunnels & IA | Carlos Kouye';
+      pageTitle = 'Services Web, Mobile, Tunnels, SEO & IA | Carlos Kouye';
       pageDesc =
-        'Découvrez mes 6 services : développement web, applications mobiles, tunnels de vente, design IA, automatisation IA et maintenance informatique.';
+        'Découvrez mes 6 services : développement web, applications mobiles, tunnels de vente, design IA, référencement SEO et maintenance informatique.';
     } else if (pathname === '/offres') {
       pageTitle = 'Offres & Tarifs en FCFA | Carlos Kouye';
       pageDesc =
@@ -116,7 +116,7 @@ function PortfolioShell() {
     } else if (pathname === '/realisations') {
       pageTitle = 'Réalisations & Projets | Carlos Kouye';
       pageDesc =
-        'Explorez mes projets livrés classés par service : sites web, apps mobiles, tunnels de vente, design IA, automatisation et maintenance.';
+        'Explorez mes projets livrés classés par service : sites web, apps mobiles, tunnels de vente, design IA, référencement SEO et maintenance.';
     } else if (pathname.startsWith('/realisations/')) {
       const id = decodeURIComponent(pathname.replace('/realisations/', ''));
       matchedProject = projects.find((p) => p.id === id);

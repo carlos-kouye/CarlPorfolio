@@ -31,44 +31,47 @@ export function ServicesPage({ services, onNavigate }: ServicesPageProps) {
         subtitle={t.pages.services.subtitle}
         breadcrumbLabel={t.pages.services.breadcrumb}
         onNavigate={onNavigate}
+        withFilters
       />
 
-      {/* Category Filter Buttons */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-6">
-        <div className="flex flex-wrap justify-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setSelectedSlug('all')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
-              selectedSlug === 'all'
-                ? 'btn-brand-gradient shadow-md'
-                : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
-            }`}
-          >
-            {lang === 'en' ? 'All services' : 'Tous'} ({services.length})
-          </button>
-          {services.map((svc) => {
-            const active = selectedSlug === svc.slug;
-            return (
-              <button
-                key={svc.id}
-                type="button"
-                onClick={() => setSelectedSlug(svc.slug)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
-                  active
-                    ? 'btn-brand-gradient shadow-md'
-                    : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
-                }`}
-              >
-                {svc.title}
-              </button>
-            );
-          })}
+      {/* Category Filter Buttons (Single aligned row at bottom of initial viewport) */}
+      <section className="border-b border-[#e4e0d8]/70 dark:border-[#262636]/70 bg-[#f9f8f6] dark:bg-[#09090d]">
+        <div className="max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-start lg:justify-center gap-2 overflow-x-auto lg:overflow-visible pb-0.5">
+            <button
+              type="button"
+              onClick={() => setSelectedSlug('all')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                selectedSlug === 'all'
+                  ? 'btn-brand-gradient shadow-md'
+                  : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
+              }`}
+            >
+              {lang === 'en' ? 'All services' : 'Tous'} ({services.length})
+            </button>
+            {services.map((svc) => {
+              const active = selectedSlug === svc.slug;
+              return (
+                <button
+                  key={svc.id}
+                  type="button"
+                  onClick={() => setSelectedSlug(svc.slug)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                    active
+                      ? 'btn-brand-gradient shadow-md'
+                      : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
+                  }`}
+                >
+                  {svc.title}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* Alternating Detailed Service Blocks */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-16 space-y-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-8">
         {visibleServices.map((svc) => {
           const idx = services.findIndex((item) => item.id === svc.id);
           return (

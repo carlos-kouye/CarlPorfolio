@@ -1022,6 +1022,7 @@ export async function seedMissingCatalogDefaults(missing: {
     const nowIso = new Date().toISOString();
 
     if (missing.services) {
+      await supabase.from('services').delete().eq('id', 'svc-ia-auto');
       const { error } = await supabase.from('services').upsert(
         DEFAULT_SERVICES.map((s) => ({
           id: s.id,
@@ -1042,6 +1043,7 @@ export async function seedMissingCatalogDefaults(missing: {
     }
 
     if (missing.projects) {
+      await supabase.from('projects').delete().eq('id', 'proj-ia-auto');
       const { error } = await supabase.from('projects').upsert(
         DEFAULT_PROJECTS.map((p) => ({
           id: p.id,
@@ -1112,11 +1114,13 @@ export async function seedMissingCatalogDefaults(missing: {
   try {
     const batch = writeBatch(db);
     if (missing.services) {
+      batch.delete(doc(db, 'services', 'svc-ia-auto'));
       DEFAULT_SERVICES.forEach((s) => {
         batch.set(doc(db, 'services', s.id), { ...s, updatedAt: serverTimestamp() });
       });
     }
     if (missing.projects) {
+      batch.delete(doc(db, 'projects', 'proj-ia-auto'));
       DEFAULT_PROJECTS.forEach((p) => {
         batch.set(doc(db, 'projects', p.id), { ...p, updatedAt: serverTimestamp() });
       });
