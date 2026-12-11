@@ -104,6 +104,12 @@ ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_visits ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 
+-- 2b. Permissions PostgreSQL explicites (indispensable pour éviter "permission denied for table ...")
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON public.services, public.projects, public.articles, public.offers TO anon, authenticated;
+GRANT INSERT ON public.contact_messages, public.site_visits, public.newsletter_subscribers TO anon, authenticated;
+GRANT ALL ON public.services, public.projects, public.articles, public.offers, public.contact_messages, public.site_visits, public.newsletter_subscribers TO authenticated;
+
 -- 3. Règles publiques (visiteurs anonymes)
 DROP POLICY IF EXISTS "public_read_services" ON public.services;
 CREATE POLICY "public_read_services" ON public.services
@@ -164,3 +170,24 @@ CREATE POLICY "admin_all_visits" ON public.site_visits
 DROP POLICY IF EXISTS "admin_all_newsletter" ON public.newsletter_subscribers;
 CREATE POLICY "admin_all_newsletter" ON public.newsletter_subscribers
   FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+-- 5. Stockage des photos importées depuis l'espace Admin
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('portfolio-media', 'portfolio-media', true)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+DROP POLICY IF EXISTS "public_read_portfolio_media" ON storage.objects;
+CREATE POLICY "public_read_portfolio_media" ON storage.objects
+  FOR SELECT TO anon, authenticated USING (bucket_id = 'portfolio-media');
+
+DROP POLICY IF EXISTS "admin_upload_portfolio_media" ON storage.objects;
+CREATE POLICY "admin_upload_portfolio_media" ON storage.objects
+  FOR INSERT TO authenticated WITH CHECK (bucket_id = 'portfolio-media');
+
+DROP POLICY IF EXISTS "admin_update_portfolio_media" ON storage.objects;
+CREATE POLICY "admin_update_portfolio_media" ON storage.objects
+  FOR UPDATE TO authenticated USING (bucket_id = 'portfolio-media') WITH CHECK (bucket_id = 'portfolio-media');
+
+DROP POLICY IF EXISTS "admin_delete_portfolio_media" ON storage.objects;
+CREATE POLICY "admin_delete_portfolio_media" ON storage.objects
+  FOR DELETE TO authenticated USING (bucket_id = 'portfolio-media');

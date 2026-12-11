@@ -10,6 +10,7 @@ import {
   EyeOff,
   FileText,
   FolderKanban,
+  ImagePlus,
   Layers,
   Lock,
   LogIn,
@@ -58,6 +59,7 @@ import {
   seedInitialPortfolioData,
   seedMissingCatalogDefaults,
   updateContactMessageStatus,
+  uploadPortfolioImage,
 } from '../lib/portfolioApi';
 import type {
   ArticleItem,
@@ -70,6 +72,7 @@ import type {
   SiteVisitItem,
 } from '../types/portfolio';
 import { AnalyticsCharts } from '../components/AnalyticsCharts';
+import { SmartImage } from '../components/SmartImage';
 
 interface AdminPageProps {
   onNavigate: (path: string) => void;
@@ -156,10 +159,11 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
   const [editingArticle, setEditingArticle] = useState<ArticleItem | null>(null);
   const [editingOffer, setEditingOffer] = useState<OfferItem | null>(null);
   const [offerFeaturesText, setOfferFeaturesText] = useState('');
+  const [uploadingImage, setUploadingImage] = useState<'project' | 'article' | null>(null);
 
   const flashBanner = (type: 'ok' | 'err', text: string) => {
     setBannerMsg({ type, text });
-    window.setTimeout(() => setBannerMsg(null), 4000);
+    window.setTimeout(() => setBannerMsg(null), type === 'err' ? 12000 : 4500);
   };
 
   const loadAllAdminData = useCallback(async () => {
@@ -223,7 +227,13 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
       setSubscribers(sub);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erreur lors du chargement des données.';
-      if (
+      const lowerMsg = msg.toLowerCase();
+      if (lowerMsg.includes('permission denied')) {
+        flashBanner(
+          'err',
+          'Permissions Supabase manquantes (permission denied) : copiez-collez le fichier supabase_setup.sql mis à jour dans Supabase → SQL Editor puis cliquez sur Run, ensuite cliquez sur Actualiser.',
+        );
+      } else if (
         msg.includes('does not exist') ||
         msg.includes('Could not find the table') ||
         msg.includes('schema cache')
@@ -511,6 +521,30 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
       flashBanner('ok', 'Projet supprimé.');
     } catch {
       flashBanner('err', 'Impossible de supprimer le projet.');
+    }
+  };
+
+  const handleImageUpload = async (file: File | undefined, target: 'project' | 'article') => {
+    if (!file) return;
+    setUploadingImage(target);
+    try {
+      const url = await uploadPortfolioImage(
+        file,
+        target === 'project' ? 'projects' : 'articles',
+      );
+      if (target === 'project') {
+        setEditingProject((prev) => (prev ? { ...prev, imageUrl: url } : prev));
+      } else {
+        setEditingArticle((prev) => (prev ? { ...prev, imageUrl: url } : prev));
+      }
+      flashBanner('ok', 'Photo importée. Pensez à enregistrer pour appliquer.');
+    } catch (err) {
+      flashBanner(
+        'err',
+        err instanceof Error ? err.message : 'Impossible d’importer cette photo.',
+      );
+    } finally {
+      setUploadingImage(null);
     }
   };
 
@@ -1319,14 +1353,42 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div>
-                    <label className="block font-semibold mb-1">Image URL (ou choix rapide)</label>
-                    <input
-                      value={editingProject.imageUrl}
-                      onChange={(e) =>
-                        setEditingProject({ ...editingProject, imageUrl: e.target.value })
-                      }
-                      className="w-full px-3 py-2 rounded-lg border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f6f4ef] dark:bg-[#0e0e1d] mb-1.5"
-                    />
+                    <label className="block font-semibold mb-1.5">
+                      Photo du projet (importer ou URL)
+                    </label>
+                    <div className="flex items-start gap-3 mb-2">
+                      <SmartImage
+                        src={editingProject.imageUrl}
+                        alt={editingProject.title || 'Aperçu projet'}
+                        fallbackTitle="Aperçu"
+                        className="w-24 h-16 rounded-lg object-cover border border-[#e0dbcf] dark:border-[#2a2a4a] shrink-0"
+                      />
+                      <div className="flex-1 space-y-1.5 min-w-0">
+                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#6d4aff]/10 dark:bg-[#a07cff]/15 text-[#6d4aff] dark:text-[#a07cff] font-semibold hover:bg-[#6d4aff]/20 cursor-pointer">
+                          <ImagePlus className="w-3.5 h-3.5" />
+                          {uploadingImage === 'project' ? 'Import en cours...' : 'Importer une photo'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={uploadingImage !== null}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = '';
+                              void handleImageUpload(file, 'project');
+                            }}
+                            className="sr-only"
+                          />
+                        </label>
+                        <input
+                          value={editingProject.imageUrl}
+                          onChange={(e) =>
+                            setEditingProject({ ...editingProject, imageUrl: e.target.value })
+                          }
+                          placeholder="https://... ou importez une photo"
+                          className="w-full px-3 py-1.5 rounded-lg border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f6f4ef] dark:bg-[#0e0e1d]"
+                        />
+                      </div>
+                    </div>
                     <div className="flex flex-wrap gap-1.5">
                       {IMAGE_PRESETS.map((p) => (
                         <button
@@ -1432,18 +1494,26 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
               {projects.map((p) => (
                 <div
                   key={p.id}
-                  className="rounded-xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#13131f] p-5 flex items-start justify-between gap-4"
+                  className="rounded-xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#13131f] p-4 flex items-start justify-between gap-3.5"
                 >
-                  <div>
-                    <p className="text-xs font-semibold text-[#6d4aff] dark:text-[#a07cff]">
-                      {p.serviceLabel} · {p.date}
-                    </p>
-                    <h4 className="font-display font-bold text-base text-[#141a26] dark:text-[#f1f5f9] mt-1">
-                      {p.title}
-                    </h4>
-                    <p className="text-xs text-[#566070] dark:text-[#9aa7bd] mt-1 line-clamp-2">
-                      {p.summary}
-                    </p>
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <SmartImage
+                      src={p.imageUrl}
+                      alt={p.title}
+                      fallbackTitle={p.serviceLabel}
+                      className="w-20 h-20 rounded-lg object-cover border border-[#e0dbcf] dark:border-[#2a2a4a] shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#6d4aff] dark:text-[#a07cff]">
+                        {p.serviceLabel} · {p.date}
+                      </p>
+                      <h4 className="font-display font-bold text-base text-[#141a26] dark:text-[#f1f5f9] mt-0.5 truncate">
+                        {p.title}
+                      </h4>
+                      <p className="text-xs text-[#566070] dark:text-[#9aa7bd] mt-1 line-clamp-2">
+                        {p.summary}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex flex-col gap-1.5 shrink-0">
                     <button
@@ -1552,15 +1622,59 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
                       className="w-full px-3 py-2 rounded-lg border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f6f4ef] dark:bg-[#0e0e1d]"
                     />
                   </div>
-                  <div>
-                    <label className="block font-semibold mb-1">Image URL</label>
-                    <input
-                      value={editingArticle.imageUrl}
-                      onChange={(e) =>
-                        setEditingArticle({ ...editingArticle, imageUrl: e.target.value })
-                      }
-                      className="w-full px-3 py-2 rounded-lg border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f6f4ef] dark:bg-[#0e0e1d]"
-                    />
+                  <div className="sm:col-span-3">
+                    <label className="block font-semibold mb-1.5">
+                      Photo de couverture (importer ou URL)
+                    </label>
+                    <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+                      <SmartImage
+                        src={editingArticle.imageUrl}
+                        alt={editingArticle.title || 'Aperçu article'}
+                        fallbackTitle="Aperçu"
+                        className="w-28 h-20 rounded-lg object-cover border border-[#e0dbcf] dark:border-[#2a2a4a] shrink-0"
+                      />
+                      <div className="flex-1 space-y-2 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#6d4aff]/10 dark:bg-[#a07cff]/15 text-[#6d4aff] dark:text-[#a07cff] font-semibold hover:bg-[#6d4aff]/20 cursor-pointer">
+                            <ImagePlus className="w-3.5 h-3.5" />
+                            {uploadingImage === 'article' ? 'Import en cours...' : 'Importer une photo'}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              disabled={uploadingImage !== null}
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                e.target.value = '';
+                                void handleImageUpload(file, 'article');
+                              }}
+                              className="sr-only"
+                            />
+                          </label>
+                          <input
+                            value={editingArticle.imageUrl}
+                            onChange={(e) =>
+                              setEditingArticle({ ...editingArticle, imageUrl: e.target.value })
+                            }
+                            placeholder="https://... ou importez une photo"
+                            className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f6f4ef] dark:bg-[#0e0e1d]"
+                          />
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {IMAGE_PRESETS.map((p) => (
+                            <button
+                              key={p.label}
+                              type="button"
+                              onClick={() =>
+                                setEditingArticle({ ...editingArticle, imageUrl: p.url })
+                              }
+                              className="px-2 py-1 rounded border border-[#e0dbcf] dark:border-[#2a2a4a] text-[11px] hover:border-[#6d4aff] cursor-pointer"
+                            >
+                              {p.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -1629,18 +1743,26 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
               {articles.map((art) => (
                 <div
                   key={art.id}
-                  className="rounded-xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#13131f] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="rounded-xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#13131f] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
-                  <div>
-                    <p className="text-xs font-mono-nums text-[#566070] dark:text-[#9aa7bd]">
-                      <span className="text-[#6d4aff] dark:text-[#a07cff] font-semibold">
-                        {art.category}
-                      </span>{' '}
-                      · {art.date} · {art.published ? 'Publié' : 'Brouillon'}
-                    </p>
-                    <h4 className="font-display font-bold text-base text-[#141a26] dark:text-[#f1f5f9] mt-1">
-                      {art.title}
-                    </h4>
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <SmartImage
+                      src={art.imageUrl}
+                      alt={art.title}
+                      fallbackTitle={art.category}
+                      className="w-20 h-16 rounded-lg object-cover border border-[#e0dbcf] dark:border-[#2a2a4a] shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-mono-nums text-[#566070] dark:text-[#9aa7bd]">
+                        <span className="text-[#6d4aff] dark:text-[#a07cff] font-semibold">
+                          {art.category}
+                        </span>{' '}
+                        · {art.date} · {art.published ? 'Publié' : 'Brouillon'}
+                      </p>
+                      <h4 className="font-display font-bold text-base text-[#141a26] dark:text-[#f1f5f9] mt-0.5 truncate">
+                        {art.title}
+                      </h4>
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">

@@ -55,9 +55,16 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
           onClick={() => handleLink('/')}
           className="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none shrink-0"
         >
-          <span className="w-8 h-8 rounded-full btn-brand-gradient font-display font-bold text-xs flex items-center justify-center tracking-tight shadow-xs">
-            CK
-          </span>
+          <img
+            src="/logo-light.png"
+            alt="Logo Carlos Kouye"
+            className="w-8 h-8 object-contain shrink-0 dark:hidden"
+          />
+          <img
+            src="/logo-dark.png"
+            alt="Logo Carlos Kouye"
+            className="w-8 h-8 object-contain shrink-0 hidden dark:block"
+          />
           <span className="font-display font-bold text-base sm:text-lg tracking-tight text-[#0d0d14] dark:text-[#f8fafc] whitespace-nowrap">
             Carlos <span className="text-[#7c3aed] dark:text-[#9d7bff]">Kouye</span>
           </span>

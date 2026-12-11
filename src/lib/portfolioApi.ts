@@ -68,6 +68,92 @@ function detectDevice(): 'desktop' | 'mobile' | 'tablet' {
   return 'desktop';
 }
 
+async function compressImageFile(
+  file: File,
+): Promise<{ blob: Blob; contentType: string; ext: string; dataUrl: string }> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Veuillez sélectionner un fichier image valide (JPG, PNG, WebP...).');
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error('Image trop volumineuse (15 Mo maximum).');
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Impossible de lire ce fichier image.'));
+      el.src = objectUrl;
+    });
+
+    const maxDim = 1280;
+    const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Traitement image indisponible sur ce navigateur.');
+    }
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const contentType = 'image/jpeg';
+    const ext = 'jpg';
+    const dataUrl = canvas.toDataURL(contentType, 0.84);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error('Compression image échouée.'))),
+        contentType,
+        0.84,
+      );
+    });
+
+    return { blob, contentType, ext, dataUrl };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+export async function uploadPortfolioImage(
+  file: File,
+  folder: 'projects' | 'articles',
+): Promise<string> {
+  if (!isSupabaseEnabled || !supabase) {
+    throw new Error(
+      'L’import direct de photo fonctionne avec Supabase. En mode Firebase, utilisez une URL ou un choix rapide.',
+    );
+  }
+
+  const { blob, contentType, ext, dataUrl } = await compressImageFile(file);
+  const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const path = `${folder}/${safeName}`;
+
+  const { error } = await supabase.storage
+    .from('portfolio-media')
+    .upload(path, blob, { contentType, upsert: true });
+
+  if (!error) {
+    const { data } = supabase.storage.from('portfolio-media').getPublicUrl(path);
+    if (data?.publicUrl) {
+      return data.publicUrl;
+    }
+  }
+
+  // Fallback si le bucket portfolio-media n'est pas encore créé dans Supabase
+  if (dataUrl.length <= 450000) {
+    return dataUrl;
+  }
+
+  throw new Error(
+    error?.message ||
+      'Import impossible : exécutez supabase_setup.sql dans Supabase pour activer le stockage photo.',
+  );
+}
+
 /* ==================== MAPPERS SUPABASE ==================== */
 
 type Row = Record<string, unknown>;
@@ -720,7 +806,9 @@ export async function saveProjectItem(item: ProjectItem): Promise<void> {
   const technologies = item.technologies.slice(0, 15);
   const challenges = item.challenges.slice(0, 10);
   const results = item.results.slice(0, 10);
-  const imageUrl = (item.imageUrl || '').trim().slice(0, 500);
+  const rawImageUrl = (item.imageUrl || '').trim();
+  const imageUrlSupabase = rawImageUrl.slice(0, 500000);
+  const imageUrlFirestore = rawImageUrl.slice(0, 500);
   const liveUrl = (item.liveUrl || '').trim().slice(0, 500);
   const featured = Boolean(item.featured);
 
@@ -740,7 +828,7 @@ export async function saveProjectItem(item: ProjectItem): Promise<void> {
         technologies,
         challenges,
         results,
-        image_url: imageUrl,
+        image_url: imageUrlSupabase,
         live_url: liveUrl,
         featured,
         updated_at: new Date().toISOString(),
@@ -766,7 +854,7 @@ export async function saveProjectItem(item: ProjectItem): Promise<void> {
       technologies,
       challenges,
       results,
-      imageUrl,
+      imageUrl: imageUrlFirestore,
       liveUrl,
       featured,
       updatedAt: serverTimestamp(),
@@ -798,7 +886,9 @@ export async function saveArticleItem(item: ArticleItem): Promise<void> {
   const content = item.content.trim().slice(0, 20000);
   const date = (item.date || 'Aujourd’hui').trim().slice(0, 40);
   const readTime = (item.readTime || '5 min').trim().slice(0, 30);
-  const imageUrl = (item.imageUrl || '').trim().slice(0, 500);
+  const rawImageUrl = (item.imageUrl || '').trim();
+  const imageUrlSupabase = rawImageUrl.slice(0, 500000);
+  const imageUrlFirestore = rawImageUrl.slice(0, 500);
   const featured = Boolean(item.featured);
   const published = Boolean(item.published);
 
@@ -812,7 +902,7 @@ export async function saveArticleItem(item: ArticleItem): Promise<void> {
         content,
         date,
         read_time: readTime,
-        image_url: imageUrl,
+        image_url: imageUrlSupabase,
         featured,
         published,
         updated_at: new Date().toISOString(),
@@ -832,7 +922,7 @@ export async function saveArticleItem(item: ArticleItem): Promise<void> {
       content,
       date,
       readTime,
-      imageUrl,
+      imageUrl: imageUrlFirestore,
       featured,
       published,
       updatedAt: serverTimestamp(),

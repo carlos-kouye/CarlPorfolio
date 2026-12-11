@@ -27,9 +27,16 @@ export function Footer({ services, onNavigate }: FooterProps) {
               onClick={() => onNavigate('/')}
               className="flex items-center gap-2.5 mb-4 cursor-pointer"
             >
-              <span className="w-8 h-8 rounded-lg btn-brand-gradient font-display font-bold text-sm flex items-center justify-center">
-                CK
-              </span>
+              <img
+                src="/logo-light.png"
+                alt="Logo Carlos Kouye"
+                className="w-8 h-8 object-contain shrink-0 dark:hidden"
+              />
+              <img
+                src="/logo-dark.png"
+                alt="Logo Carlos Kouye"
+                className="w-8 h-8 object-contain shrink-0 hidden dark:block"
+              />
               <span className="font-display font-bold text-lg tracking-tight">
                 Carlos <span className="text-[#7c3aed] dark:text-[#9d7bff]">Kouye</span>
               </span>
