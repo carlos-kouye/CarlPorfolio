@@ -208,7 +208,7 @@ export function ServiceEnvelopes({
                               >
                                 <SmartImage
                                   src={proj.imageUrl}
-                                  alt={proj.title}
+                                  alt={`${proj.title} — ${proj.serviceLabel}`}
                                   fallbackTitle={proj.title}
                                   className="w-full h-full object-cover"
                                 />
@@ -381,7 +381,7 @@ export function ServiceEnvelopes({
                     >
                       <SmartImage
                         src={proj.imageUrl}
-                        alt={proj.title}
+                        alt={`${proj.title} — ${proj.serviceLabel}`}
                         fallbackTitle={proj.title}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />

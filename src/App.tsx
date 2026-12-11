@@ -92,31 +92,41 @@ function PortfolioShell() {
   const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
 
   useEffect(() => {
+    const defaultOgImg = `${window.location.origin}/og-preview.jpg`;
     let pageTitle = 'Carlos Kouye | Développeur Web, Tunnels de Vente & IA';
     let pageDesc =
-      'Portfolio de Carlos Kouye à Cotonou : création de sites web, tunnels de vente haute conversion, design IA et maintenance informatique.';
+      'Portfolio de Carlos Kouye à Cotonou : sites web, apps mobiles, tunnels de vente, design IA, automatisation et maintenance. Demandez votre devis.';
+    let pageImage = defaultOgImg;
+    let pageImageAlt = 'Carlos Kouye — Développeur Web, Tunnels de Vente et Design IA à Cotonou';
+    let ogType = 'website';
+    let matchedArticle: ArticleItem | undefined;
+    let matchedProject: ProjectItem | undefined;
 
     if (isAdminRoute) {
       pageTitle = 'Administration | Carlos Kouye';
       pageDesc = 'Espace d’administration privé du portfolio Carlos Kouye.';
     } else if (pathname === '/services') {
-      pageTitle = 'Services Web, Tunnels, Design IA & Maintenance | Carlos Kouye';
+      pageTitle = 'Services Web, Mobile, Tunnels & IA | Carlos Kouye';
       pageDesc =
-        'Découvrez mes 4 pôles d’expertise : sites web sur mesure, tunnels de vente, visuels IA et maintenance informatique.';
+        'Découvrez mes 6 services : développement web, applications mobiles, tunnels de vente, design IA, automatisation IA et maintenance informatique.';
     } else if (pathname === '/offres') {
       pageTitle = 'Offres & Tarifs en FCFA | Carlos Kouye';
       pageDesc =
-        'Consultez les packs transparents en FCFA pour votre site web, tunnel de vente, identité IA ou contrat de maintenance.';
+        'Consultez les packs transparents en FCFA pour votre site web, tunnel de vente, identité IA ou formation digitale.';
     } else if (pathname === '/realisations') {
       pageTitle = 'Réalisations & Projets | Carlos Kouye';
       pageDesc =
-        'Explorez mes projets livrés classés par service : sites web, tunnels de vente, design IA et maintenance.';
+        'Explorez mes projets livrés classés par service : sites web, apps mobiles, tunnels de vente, design IA, automatisation et maintenance.';
     } else if (pathname.startsWith('/realisations/')) {
       const id = decodeURIComponent(pathname.replace('/realisations/', ''));
-      const matched = projects.find((p) => p.id === id);
-      if (matched) {
-        pageTitle = `${matched.title} — Projet | Carlos Kouye`;
-        pageDesc = matched.summary || pageDesc;
+      matchedProject = projects.find((p) => p.id === id);
+      if (matchedProject) {
+        pageTitle = `${matchedProject.title} — Projet | Carlos Kouye`;
+        pageDesc = matchedProject.summary || pageDesc;
+        if (matchedProject.imageUrl && !matchedProject.imageUrl.startsWith('data:')) {
+          pageImage = new URL(matchedProject.imageUrl, window.location.origin).href;
+        }
+        pageImageAlt = `${matchedProject.title} — ${matchedProject.serviceLabel}`;
       }
     } else if (pathname === '/blog') {
       pageTitle = 'Blog & Conseils Web, Tunnels & IA | Carlos Kouye';
@@ -124,15 +134,20 @@ function PortfolioShell() {
         'Articles pratiques sur la conversion, les tunnels de vente, le développement web et l’intelligence artificielle.';
     } else if (pathname.startsWith('/blog/')) {
       const id = decodeURIComponent(pathname.replace('/blog/', ''));
-      const matched = articles.find((a) => a.id === id);
-      if (matched) {
-        pageTitle = `${matched.title} | Blog Carlos Kouye`;
-        pageDesc = matched.excerpt || pageDesc;
+      matchedArticle = articles.find((a) => a.id === id);
+      if (matchedArticle) {
+        ogType = 'article';
+        pageTitle = `${matchedArticle.title} | Blog Carlos Kouye`;
+        pageDesc = matchedArticle.excerpt || pageDesc;
+        if (matchedArticle.imageUrl && !matchedArticle.imageUrl.startsWith('data:')) {
+          pageImage = new URL(matchedArticle.imageUrl, window.location.origin).href;
+        }
+        pageImageAlt = `${matchedArticle.title} — ${matchedArticle.category}`;
       }
     } else if (pathname === '/contact') {
       pageTitle = 'Contact & Devis Gratuit | Carlos Kouye';
       pageDesc =
-        'Discutons de votre projet web, tunnel de vente, design IA ou maintenance informatique. Réponse rapide sous 24h.';
+        'Discutons de votre projet web, app mobile, tunnel de vente, design IA ou maintenance informatique. Réponse rapide sous 24h.';
     }
 
     document.title = pageTitle;
@@ -158,11 +173,57 @@ function PortfolioShell() {
 
     setMeta('name', 'description', pageDesc);
     setMeta('name', 'robots', isAdminRoute ? 'noindex, nofollow' : 'index, follow');
+    setMeta('property', 'og:type', ogType);
     setMeta('property', 'og:url', canonicalUrl);
     setMeta('property', 'og:title', pageTitle);
     setMeta('property', 'og:description', pageDesc);
+    setMeta('property', 'og:image', pageImage);
+    setMeta('property', 'og:image:alt', pageImageAlt);
     setMeta('name', 'twitter:title', pageTitle);
     setMeta('name', 'twitter:description', pageDesc);
+    setMeta('name', 'twitter:image', pageImage);
+    setMeta('name', 'twitter:image:alt', pageImageAlt);
+
+    let ldScript = document.getElementById('dynamic-seo-ldjson') as HTMLScriptElement | null;
+    if (!isAdminRoute) {
+      if (!ldScript) {
+        ldScript = document.createElement('script');
+        ldScript.id = 'dynamic-seo-ldjson';
+        ldScript.type = 'application/ld+json';
+        document.head.appendChild(ldScript);
+      }
+      const schemaPayload = matchedArticle
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: matchedArticle.title,
+            description: matchedArticle.excerpt,
+            image: pageImage,
+            author: { '@type': 'Person', name: 'Carlos Kouye' },
+            mainEntityOfPage: canonicalUrl,
+          }
+        : matchedProject
+          ? {
+              '@context': 'https://schema.org',
+              '@type': 'CreativeWork',
+              name: matchedProject.title,
+              description: matchedProject.summary,
+              image: pageImage,
+              creator: { '@type': 'Person', name: 'Carlos Kouye' },
+              url: canonicalUrl,
+            }
+          : {
+              '@context': 'https://schema.org',
+              '@type': 'WebPage',
+              name: pageTitle,
+              description: pageDesc,
+              url: canonicalUrl,
+              primaryImageOfPage: pageImage,
+            };
+      ldScript.textContent = JSON.stringify(schemaPayload);
+    } else if (ldScript) {
+      ldScript.remove();
+    }
   }, [pathname, isAdminRoute, projects, articles]);
 
   const renderPage = () => {

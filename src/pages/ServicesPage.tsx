@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { ArrowRight, Check, Clock, ShieldCheck, Sparkles } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { getUiCopy } from '../data/translations';
@@ -14,6 +15,12 @@ interface ServicesPageProps {
 export function ServicesPage({ services, onNavigate }: ServicesPageProps) {
   const { lang } = useLanguage();
   const t = getUiCopy(lang);
+  const [selectedSlug, setSelectedSlug] = useState<string>('all');
+
+  const visibleServices = useMemo(
+    () => (selectedSlug === 'all' ? services : services.filter((s) => s.slug === selectedSlug)),
+    [services, selectedSlug],
+  );
 
   return (
     <div className="w-full">
@@ -26,9 +33,45 @@ export function ServicesPage({ services, onNavigate }: ServicesPageProps) {
         onNavigate={onNavigate}
       />
 
+      {/* Category Filter Buttons */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-6">
+        <div className="flex flex-wrap justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setSelectedSlug('all')}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              selectedSlug === 'all'
+                ? 'btn-brand-gradient shadow-md'
+                : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
+            }`}
+          >
+            {lang === 'en' ? 'All services' : 'Tous'} ({services.length})
+          </button>
+          {services.map((svc) => {
+            const active = selectedSlug === svc.slug;
+            return (
+              <button
+                key={svc.id}
+                type="button"
+                onClick={() => setSelectedSlug(svc.slug)}
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  active
+                    ? 'btn-brand-gradient shadow-md'
+                    : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
+                }`}
+              >
+                {svc.title}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Alternating Detailed Service Blocks */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 space-y-8">
-        {services.map((svc, idx) => (
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-16 space-y-8">
+        {visibleServices.map((svc) => {
+          const idx = services.findIndex((item) => item.id === svc.id);
+          return (
           <div
             key={svc.id}
             className="rounded-2xl border border-[#e4e0d8] dark:border-[#262636] bg-white dark:bg-[#15151f] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start shadow-sm"
@@ -97,7 +140,8 @@ export function ServicesPage({ services, onNavigate }: ServicesPageProps) {
               </ul>
             </div>
           </div>
-        ))}
+          );
+        })}
       </section>
 
       {/* Comment je travaille — Processus connecté en 4 étapes */}

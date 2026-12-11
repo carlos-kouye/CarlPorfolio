@@ -43,7 +43,7 @@ export function OffresPage({ offers, onNavigate }: OffresPageProps) {
       />
 
       {/* Category Filter Tabs */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-6">
         <div className="flex flex-wrap justify-center gap-2.5">
           {categories.map((cat) => {
             const active = selectedCategory === cat.id;
@@ -52,7 +52,7 @@ export function OffresPage({ offers, onNavigate }: OffresPageProps) {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   active
                     ? 'btn-brand-gradient shadow-md'
                     : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'

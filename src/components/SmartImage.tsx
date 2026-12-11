@@ -6,9 +6,16 @@ interface SmartImageProps {
   alt: string;
   className?: string;
   fallbackTitle?: string;
+  priority?: boolean;
 }
 
-export function SmartImage({ src, alt, className = '', fallbackTitle }: SmartImageProps) {
+export function SmartImage({
+  src,
+  alt,
+  className = '',
+  fallbackTitle,
+  priority = false,
+}: SmartImageProps) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -35,7 +42,9 @@ export function SmartImage({ src, alt, className = '', fallbackTitle }: SmartIma
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={priority ? 'high' : 'auto'}
       onError={() => setFailed(true)}
       className={className}
     />

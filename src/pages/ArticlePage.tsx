@@ -86,8 +86,9 @@ export function ArticlePage({ articleId, articles, onNavigate }: ArticlePageProp
             <div className="aspect-[16/9] w-full rounded-2xl overflow-hidden border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#eeebe3] dark:bg-[#13131f] mb-8">
               <SmartImage
                 src={article.imageUrl}
-                alt={article.title}
+                alt={`${article.title} — ${article.category}`}
                 fallbackTitle={article.title}
+                priority
                 className="w-full h-full object-cover"
               />
             </div>

@@ -72,8 +72,9 @@ export function ProjetPage({ projectId, projects, onNavigate }: ProjetPageProps)
         <div className="aspect-[16/9] max-h-[520px] w-full rounded-2xl overflow-hidden border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#eeebe3] dark:bg-[#13131f] mb-12">
           <SmartImage
             src={project.imageUrl}
-            alt={project.title}
+            alt={`${project.title} — ${project.serviceLabel} par Carlos Kouye`}
             fallbackTitle={project.title}
+            priority
             className="w-full h-full object-cover"
           />
         </div>

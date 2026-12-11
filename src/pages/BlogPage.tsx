@@ -87,9 +87,32 @@ export function BlogPage({ articles, onNavigate }: BlogPageProps) {
         onNavigate={onNavigate}
       />
 
-      {/* Featured Article */}
-      {featuredArticle && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-12">
+      {/* Category Filters */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-6">
+        <div className="flex flex-wrap justify-center gap-2.5">
+          {categories.map((cat) => {
+            const active = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  active
+                    ? 'btn-brand-gradient shadow-md'
+                    : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
+                }`}
+              >
+                {cat === 'ALL' ? t.pages.blog.allCategory : cat}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Featured Article (shown in ALL view) */}
+      {selectedCategory === 'ALL' && featuredArticle && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-10">
           <div className="rounded-2xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-sm">
             <button
               type="button"
@@ -98,7 +121,7 @@ export function BlogPage({ articles, onNavigate }: BlogPageProps) {
             >
               <SmartImage
                 src={featuredArticle.imageUrl}
-                alt={featuredArticle.title}
+                alt={`${featuredArticle.title} — ${featuredArticle.category}`}
                 fallbackTitle={featuredArticle.title}
                 className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
               />
@@ -129,28 +152,8 @@ export function BlogPage({ articles, onNavigate }: BlogPageProps) {
         </section>
       )}
 
-      {/* Category Filters + Articles Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="flex flex-wrap gap-2 mb-8">
-          {categories.map((cat) => {
-            const active = selectedCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  active
-                    ? 'btn-brand-gradient shadow-sm'
-                    : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
-                }`}
-              >
-                {cat === 'ALL' ? t.pages.blog.allCategory : cat}
-              </button>
-            );
-          })}
-        </div>
-
+      {/* Articles Grid */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredArticles.map((art) => (
             <article
@@ -164,7 +167,7 @@ export function BlogPage({ articles, onNavigate }: BlogPageProps) {
               >
                 <SmartImage
                   src={art.imageUrl}
-                  alt={art.title}
+                  alt={`${art.title} — ${art.category}`}
                   fallbackTitle={art.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />

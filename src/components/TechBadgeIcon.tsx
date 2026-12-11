@@ -31,6 +31,8 @@ export function TechBadgeIcon({
       <img
         src={iconUrl}
         alt={alt}
+        loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
         className={`${className} object-contain shrink-0`}
