@@ -255,7 +255,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                 <div className="relative z-10 w-[330px] sm:w-[390px] h-[420px] lg:h-[470px] flex items-end justify-center">
                   <img
                     src={HERO_PORTRAIT_IMG}
-                    alt="Carlos Kouye, développeur web, funnel builder et designer IA à Cotonou"
+                    alt="Carlos Kouye, développeur web, créateur de tunnels de vente et designer graphique & IA"
                     decoding="async"
                     fetchPriority="high"
                     className="w-full h-full object-contain object-bottom block drop-shadow-[0_18px_38px_rgba(124,58,237,0.26)]"

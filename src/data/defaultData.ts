@@ -26,7 +26,7 @@ export const OWNER_PROFILE = {
   whatsappUrl: 'https://wa.me/2290157114087',
   location: 'Cotonou, Bénin',
   availability: 'Lun – Sam, 8h – 20h (GMT+1)',
-  roleLine: 'Développeur web · Funnel Builder · Designer IA · Maintenance',
+  roleLine: 'Développeur web · Créateur de tunnels · Designer Graphique & IA',
 };
 
 export interface TechSkillItem {
@@ -917,7 +917,7 @@ export const DEFAULT_TIMELINE: TimelineEntry[] = [
     title: 'Développement web, Funnels & Design IA',
     institution: 'Pratique & Projets clients · Freelance',
     description:
-      'Création de sites web modernes, tunnels de vente Systeme.io à forte conversion, visuels IA retouchés et accompagnement digital complet à Cotonou et à distance.',
+      'Création de sites web modernes, tunnels de vente Systeme.io à forte conversion, identités graphiques et visuels IA pour entreprises, formateurs et coachs.',
   },
   {
     period: '2024',

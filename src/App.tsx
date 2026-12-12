@@ -93,11 +93,11 @@ function PortfolioShell() {
 
   useEffect(() => {
     const defaultOgImg = `${window.location.origin}/og-preview.jpg`;
-    let pageTitle = 'Carlos Kouye | Développeur Web, Tunnels de Vente & SEO';
+    let pageTitle = 'Carlos Kouye (Le Pionnier Digital) | Dev Web, Tunnels & Design IA';
     let pageDesc =
-      'Portfolio de Carlos Kouye à Cotonou : sites web, apps mobiles, tunnels de vente, design IA, référencement SEO et maintenance. Demandez votre devis.';
+      'Carlos Kouye, alias Le Pionnier Digital — Développeur web, créateur de tunnels de vente, designer graphique & IA. Sites et pages pensés pour convertir.';
     let pageImage = defaultOgImg;
-    let pageImageAlt = 'Carlos Kouye — Développeur Web, Tunnels de Vente et SEO à Cotonou';
+    let pageImageAlt = 'Carlos Kouye (Le Pionnier Digital) — Développeur Web, Tunnels, Design Graphique & IA';
     let ogType = 'website';
     let matchedArticle: ArticleItem | undefined;
     let matchedProject: ProjectItem | undefined;
