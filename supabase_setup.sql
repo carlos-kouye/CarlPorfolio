@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS public.projects (
   challenges JSONB NOT NULL DEFAULT '[]'::jsonb,
   results JSONB NOT NULL DEFAULT '[]'::jsonb,
   image_url TEXT NOT NULL DEFAULT '',
+  gallery JSONB NOT NULL DEFAULT '[]'::jsonb,
   live_url TEXT NOT NULL DEFAULT '',
   featured BOOLEAN NOT NULL DEFAULT false,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()

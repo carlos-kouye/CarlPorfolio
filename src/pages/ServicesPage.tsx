@@ -5,6 +5,7 @@ import { getUiCopy } from '../data/translations';
 import type { ServiceItem } from '../types/portfolio';
 import { PageHeader } from '../components/PageHeader';
 import { ProjectCtaBanner } from '../components/ProjectCtaBanner';
+import { ScrollReveal } from '../components/ScrollReveal';
 import { ServiceIcon } from '../components/ServiceIcon';
 
 interface ServicesPageProps {
@@ -75,8 +76,8 @@ export function ServicesPage({ services, onNavigate }: ServicesPageProps) {
         {visibleServices.map((svc) => {
           const idx = services.findIndex((item) => item.id === svc.id);
           return (
+          <ScrollReveal key={svc.id} delay={idx * 0.05}>
           <div
-            key={svc.id}
             className="rounded-2xl border border-[#e4e0d8] dark:border-[#262636] bg-white dark:bg-[#15151f] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start shadow-sm"
           >
             <div className={`lg:col-span-7 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
@@ -143,6 +144,7 @@ export function ServicesPage({ services, onNavigate }: ServicesPageProps) {
               </ul>
             </div>
           </div>
+          </ScrollReveal>
           );
         })}
       </section>
@@ -176,10 +178,10 @@ export function ServicesPage({ services, onNavigate }: ServicesPageProps) {
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {t.workflow.steps.map((step) => (
+              {t.workflow.steps.map((step, sIdx) => (
+                <ScrollReveal key={step.num} delay={sIdx * 0.07}>
                 <div
-                  key={step.num}
-                  className="relative rounded-2xl border border-[#e4e0d8] dark:border-[#262636] bg-white dark:bg-[#15151f] p-6 shadow-sm hover:-translate-y-1.5 hover:border-[#7c3aed]/45 transition-all duration-300"
+                  className="h-full relative rounded-2xl border border-[#e4e0d8] dark:border-[#262636] bg-white dark:bg-[#15151f] p-6 shadow-sm hover:-translate-y-1.5 hover:border-[#7c3aed]/45 transition-all duration-300"
                 >
                   <div className="flex items-center justify-between gap-3 mb-5">
                     <div className="w-11 h-11 rounded-full btn-brand-gradient font-display font-mono-nums font-bold text-sm flex items-center justify-center shadow-[0_0_0_5px_rgba(124,58,237,0.14)] relative z-10">
@@ -197,6 +199,7 @@ export function ServicesPage({ services, onNavigate }: ServicesPageProps) {
                     {step.desc}
                   </p>
                 </div>
+                </ScrollReveal>
               ))}
             </div>
           </div>

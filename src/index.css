@@ -57,6 +57,11 @@
   font-family: 'Matura MT Script Capitals', 'Dancing Script', cursive;
 }
 
+.font-graceful {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+}
+
 .font-mono-nums {
   font-family: 'JetBrains Mono', monospace;
   font-variant-numeric: tabular-nums;
@@ -96,14 +101,15 @@
 
 @keyframes heroDezoom {
   0% {
-    transform: scale(1.55);
+    transform: scale(1.24);
   }
   100% {
-    transform: scale(1.08);
+    transform: scale(1.02);
   }
 }
 
 .animate-hero-dezoom {
+  transform-origin: top center;
   animation: heroDezoom 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 

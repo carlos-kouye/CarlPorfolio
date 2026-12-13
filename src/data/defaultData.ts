@@ -169,17 +169,17 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     slug: 'design-ia',
     title: 'Design & IA',
     shortDesc:
-      'Affiches, bannières et visuels pour vos réseaux, créés avec l’IA et retouchés avec soin. Shooting IA pour vos produits et portraits.',
+      'Logos & branding de marque, habillage complet de profils réseaux sociaux (photo de profil + bannière), affiches publicitaires et shooting photo IA.',
     fullDesc:
-      "J'associe direction artistique, outils de design et IA générative pour produire des identités visuelles percutantes, des affiches publicitaires et des shootings produits/portraits de studio.",
+      "J'associe direction artistique, branding et IA générative pour créer votre logo et identité de marque, habiller vos comptes réseaux sociaux (photo de profil et bannière sur mesure), concevoir vos affiches et réaliser des shootings IA de studio.",
     icon: 'sparkles',
     features: [
-      'Affiches publicitaires & bannières',
-      'Identité visuelle & chartes graphiques',
-      'Photos produits générées par IA',
-      'Portraits professionnels IA',
-      'Maquettes UI/UX sur Figma',
-      'Visuels pour campagnes Meta Ads',
+      'Logos & Branding d’identité de marque',
+      'Habillage de profils réseaux (photo de profil + bannière)',
+      'Affiches publicitaires & flyers promotionnels',
+      'Shooting Photo IA (portraits pro & produits)',
+      'Maquettes UI/UX web & mobile sur Figma',
+      'Visuels social media & campagnes Meta Ads',
     ],
     technologies: ['Figma', 'Photoshop', 'Canva', 'Shooting IA'],
     visible: true,
@@ -229,17 +229,41 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
 ];
 
 export const DESIGN_SUBCATEGORIES = [
+  'Logos & Branding de marque',
+  'Profils Réseaux & Bannières',
   'Affiches publicitaires & promo',
-  'Social Media & Identité',
   'Shooting Photo IA',
   'UI/UX Design',
 ] as const;
+
+export const SERVICE_SUBCATEGORIES_MAP: Record<string, readonly string[]> = {
+  'developpement-web': [
+    'Sites vitrines',
+    'Sites e-commerce',
+    'Portfolios & Landing pages',
+    'Applications web',
+  ],
+  'applications-mobiles': [
+    'Application Android & iOS',
+    'PWA & Web App Mobile',
+    'Tableaux de bord mobiles',
+  ],
+  'funnel-building': ['Tunnel webinaire', 'Page de vente', 'Page de capture'],
+  'design-ia': DESIGN_SUBCATEGORIES,
+  'seo-referencement': [
+    'SEO Technique & Vitesse',
+    'Audit & Indexation Google',
+    'OpenGraph & Partage',
+  ],
+  maintenance: ['Diagnostic & Remise à neuf', 'Réseaux & Sécurité', 'Support & Sauvegarde'],
+};
 
 export const DEFAULT_PROJECTS: ProjectItem[] = [
   {
     id: 'proj-tunnel-coach',
     serviceSlug: 'funnel-building',
     serviceLabel: 'Funnel Building & automatisation',
+    subCategory: 'Tunnel webinaire',
     title: 'Tunnel webinaire — Coach sportif',
     summary:
       "Page d'inscription optimisée avec copywriting vendeur pour maximiser les inscriptions au webinaire d'un coach sportif.",
@@ -274,6 +298,7 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     id: 'proj-tunnel-valentin',
     serviceSlug: 'funnel-building',
     serviceLabel: 'Funnel Building & automatisation',
+    subCategory: 'Page de vente',
     title: 'Tunnel événementiel Saint-Valentin',
     summary:
       "Tunnel promotionnel à durée limitée avec compte à rebours dynamique, offre irrésistible et relance automatisée.",
@@ -303,6 +328,7 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     id: 'proj-site-universitaire',
     serviceSlug: 'developpement-web',
     serviceLabel: 'Développement web',
+    subCategory: 'Sites vitrines',
     title: 'Portail web institutionnel — ISGG',
     summary:
       "Site officiel de l'Institut Supérieur de Génie Civil et de Gestion : navigation claire, espace étudiants & professeurs et inscriptions en ligne.",
@@ -332,6 +358,7 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     id: 'proj-site-ecommerce',
     serviceSlug: 'developpement-web',
     serviceLabel: 'Développement web',
+    subCategory: 'Sites e-commerce',
     title: 'Boutique en ligne & catalogue produits',
     summary:
       "Pages produits optimisées, parcours de commande simplifié et interface rassurante adaptée au paiement local.",
@@ -357,6 +384,66 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     featured: false,
   },
   {
+    id: 'proj-branding-logos',
+    serviceSlug: 'design-ia',
+    serviceLabel: 'Design & IA',
+    subCategory: 'Logos & Branding de marque',
+    title: 'Logos & Branding d’identité de marque',
+    summary:
+      'Conception de logos mémorables, déclinaisons vectorielles et mini-charte graphique (couleurs, typographies) pour poser une image de marque crédible.',
+    description:
+      'Création complète de votre identité de marque : recherche de concept, dessin du logo principal et de ses variantes (icône, version claire/sombre), définition de la palette de couleurs, choix typographique et livrables prêts pour le web comme pour l’impression.',
+    client: 'Entreprises & Marques personnelles',
+    date: '2025',
+    duration: '5 jours',
+    technologies: ['Figma', 'Photoshop', 'Branding', 'Charte graphique'],
+    challenges: [
+      {
+        challenge: 'Créer un logo simple et distinctif qui reste lisible en tout petit (avatar mobile) comme en grand format.',
+        solution:
+          'Système de logo principal + symbole simplifié avec contrastes nets et déclinaisons sur fond clair et sombre.',
+      },
+    ],
+    results: [
+      { value: 'Logo + Variantes', label: 'Formats vectoriel & PNG' },
+      { value: 'Charte PDF', label: 'Couleurs & typographies' },
+      { value: 'Print & Web', label: 'Prêt tous supports' },
+    ],
+    imageUrl: DESIGN_AI_IMG,
+    gallery: [DESIGN_AI_IMG, WORKSPACE_IMG],
+    featured: true,
+  },
+  {
+    id: 'proj-social-identite',
+    serviceSlug: 'design-ia',
+    serviceLabel: 'Design & IA',
+    subCategory: 'Profils Réseaux & Bannières',
+    title: 'Habillage Profils Réseaux & Bannières (Social Media Branding)',
+    summary:
+      'Création professionnelle de photo de profil et bannière assortie pour crédibiliser vos comptes LinkedIn, Facebook, YouTube, Instagram et WhatsApp Business.',
+    description:
+      'Refonte et optimisation visuelle complète de vos profils sur les réseaux sociaux : portrait ou photo de profil harmonisée, bannière d’en-tête sur mesure mettant en avant votre promesse et appel à l’action, plus cohérence graphique entre tous vos comptes.',
+    client: 'Entrepreneurs, Coachs & Créateurs',
+    date: '2025',
+    duration: '3 jours',
+    technologies: ['Photoshop', 'Canva', 'Figma', 'Social Media Branding'],
+    challenges: [
+      {
+        challenge: 'Donner une image professionnelle immédiate dès la première seconde sur LinkedIn, Facebook ou YouTube.',
+        solution:
+          'Habillage coordonné photo de profil + bannière lisible sur mobile comme sur ordinateur avec message clair.',
+      },
+    ],
+    results: [
+      { value: 'Profil + Bannière', label: 'Habillage complet coordonné' },
+      { value: 'Multi-formats', label: 'LinkedIn · Facebook · YouTube' },
+      { value: 'Mobile & PC', label: 'Zones de sécurité respectées' },
+    ],
+    imageUrl: WORKSPACE_IMG,
+    gallery: [WORKSPACE_IMG, DESIGN_AI_IMG],
+    featured: true,
+  },
+  {
     id: 'proj-affiches-promo',
     serviceSlug: 'design-ia',
     serviceLabel: 'Design & IA',
@@ -365,9 +452,9 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     summary:
       'Création d’affiches commerciales, flyers événementiels et visuels promotionnels haute lisibilité pour convertir sur WhatsApp et Meta Ads.',
     description:
-      'Conception de séries d’affiches publicitaires et promotionnelles avec hiérarchie typographique claire, mise en valeur du produit/service et déclinaison aux formats WhatsApp Status, Instagram et impression.',
-    client: 'Commerces & Événements — Bénin',
-    date: 'Mars 2025',
+      'Conception d’affiches publicitaires et promotionnelles avec hiérarchie typographique claire, mise en valeur de l’offre et déclinaison aux formats WhatsApp Status, Instagram, Facebook et impression.',
+    client: 'Commerces, Formateurs & Événements',
+    date: '2025',
     duration: '48h',
     technologies: ['Photoshop', 'Canva', 'Direction artistique'],
     challenges: [
@@ -378,40 +465,12 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
       },
     ],
     results: [
-      { value: '20+', label: 'Affiches livrées' },
-      { value: '48h', label: 'Délai moyen' },
-      { value: '2.8x', label: 'Clics campagnes Ads' },
+      { value: 'Print & Web', label: 'Formats Ads & WhatsApp' },
+      { value: '48h', label: 'Délai moyen de création' },
+      { value: 'Haute lisibilité', label: 'Hiérarchie orientée clic' },
     ],
     imageUrl: DESIGN_AI_IMG,
-    featured: true,
-  },
-  {
-    id: 'proj-social-identite',
-    serviceSlug: 'design-ia',
-    serviceLabel: 'Design & IA',
-    subCategory: 'Social Media & Identité',
-    title: 'Social Media Design, bannières & identité de profil',
-    summary:
-      'Habillage complet de réseaux sociaux : bannières Facebook/LinkedIn/YouTube, photos de profil cohérentes et templates de posts.',
-    description:
-      'Refonte complète de la présence visuelle sur les réseaux sociaux : création de couvertures et bannières sur mesure, photos de profil professionnelles harmonisées et kit de carrousels réutilisables.',
-    client: 'Entrepreneurs & Marques personnelles',
-    date: 'Février 2025',
-    duration: '4 jours',
-    technologies: ['Figma', 'Canva', 'Photoshop', 'Social Media Design'],
-    challenges: [
-      {
-        challenge: 'Harmoniser l’image d’une marque entre LinkedIn, Facebook, WhatsApp Business et Instagram.',
-        solution:
-          'Système de bannières multi-formats, palette fixe et gabarits de carrousels cohérents.',
-      },
-    ],
-    results: [
-      { value: '4', label: 'Réseaux unifiés' },
-      { value: '12', label: 'Templates réutilisables' },
-      { value: '+180%', label: 'Crédibilité perçue' },
-    ],
-    imageUrl: WORKSPACE_IMG,
+    gallery: [DESIGN_AI_IMG, FUNNEL_COACH_IMG],
     featured: true,
   },
   {
@@ -424,8 +483,8 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
       'Photos professionnelles de dirigeants, créateurs et packshots produits générés par IA et retouchés avec rendu studio réaliste.',
     description:
       'Production de shootings photo professionnels assistés par IA générative puis finalisés sous Photoshop : éclairage studio maîtrisé, respect fidèle des traits du visage et mise en scène produit premium.',
-    client: 'Dirigeants & Boutiques en ligne',
-    date: 'Février 2025',
+    client: 'Dirigeants, Coachs & Boutiques en ligne',
+    date: '2025',
     duration: '3 jours',
     technologies: ['IA Générative', 'Photoshop', 'Retouche Studio'],
     challenges: [
@@ -436,11 +495,12 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
       },
     ],
     results: [
-      { value: '15+', label: 'Photos HD livrées' },
-      { value: '72h', label: 'Délai de création' },
-      { value: '2.4x', label: 'Engagement profil' },
+      { value: 'Rendu Studio', label: 'Portraits & packshots HD' },
+      { value: 'Fidélité', label: 'Respect des traits réels' },
+      { value: '72h', label: 'Livraison retouchée' },
     ],
     imageUrl: DESIGN_AI_IMG,
+    gallery: [DESIGN_AI_IMG, HERO_PORTRAIT_IMG],
     featured: true,
   },
   {
@@ -448,28 +508,29 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     serviceSlug: 'design-ia',
     serviceLabel: 'Design & IA',
     subCategory: 'UI/UX Design',
-    title: 'Interface UI/UX application mobile',
+    title: 'Interface UI/UX web & application mobile',
     summary:
-      "Maquettage complet d'une application mobile ergonomique sur Figma avec système de composants réutilisables.",
+      "Maquettage complet d'interfaces web et mobiles ergonomiques sur Figma avec système de composants réutilisables.",
     description:
-      "Design d'interface centré sur la clarté des parcours utilisateurs : onboarding fluide, tableau de bord personnel et écrans d'action optimisés pour l'utilisation à une main.",
-    client: 'Startup services locaux',
-    date: 'Novembre 2024',
-    duration: '8 jours',
+      "Design d'interface centré sur la clarté des parcours utilisateurs : onboarding fluide, tableau de bord personnel et écrans d'action optimisés pour la navigation mobile et desktop.",
+    client: 'Porteurs de projets & Entreprises',
+    date: '2025',
+    duration: '7 jours',
     technologies: ['Figma', 'UI/UX', 'Design System'],
     challenges: [
       {
-        challenge: 'Simplifier un processus métier en 6 étapes sur un petit écran.',
+        challenge: 'Simplifier un parcours métier complexe sur un petit écran mobile.',
         solution:
-          'Découpage en parcours progressif de 3 écrans avec indicateur clair et validation immédiate.',
+          'Découpage en étapes progressives claires avec indicateur visuel et validation immédiate.',
       },
     ],
     results: [
-      { value: '24', label: 'Écrans prototypés' },
-      { value: '100%', label: 'Design System prêt' },
-      { value: '8 jours', label: 'Livraison Figma' },
+      { value: 'UI / UX', label: 'Maquette interactive Figma' },
+      { value: 'Design System', label: 'Composants réutilisables' },
+      { value: 'Prêt à coder', label: 'Handoff développeur propre' },
     ],
     imageUrl: WORKSPACE_IMG,
+    gallery: [WORKSPACE_IMG, ECOMMERCE_IMG],
     featured: false,
   },
   {
@@ -682,16 +743,16 @@ export const DEFAULT_OFFERS: OfferItem[] = [
     id: 'off-design-starter',
     category: 'design',
     tier: 'Starter',
-    title: 'Pack visuels IA',
+    title: 'Pack Réseaux & Affiches',
     price: '30 000',
     currency: 'FCFA',
-    description: 'Pack de visuels créés avec IA et retouchés pour vos réseaux sociaux et campagnes.',
+    description: 'Habillage de profil réseaux sociaux (photo de profil + bannière) ou pack d’affiches promo prêtes à publier.',
     features: [
-      { label: '5 visuels réseaux sociaux HD', included: true },
-      { label: 'Formats adaptés Facebook & Instagram', included: true },
-      { label: 'Délai : 2 jours · 2 révisions', included: true },
+      { label: 'Habillage profil (photo de profil + bannière) ou 5 affiches', included: true },
+      { label: 'Formats adaptés LinkedIn, Facebook & Instagram', included: true },
+      { label: 'Délai : 2 à 3 jours · 2 révisions', included: true },
       { label: 'Shooting IA inclus', included: false },
-      { label: 'Identité visuelle complète', included: false },
+      { label: 'Logo & identité visuelle complète', included: false },
     ],
     popular: false,
     order: 1,
@@ -718,16 +779,16 @@ export const DEFAULT_OFFERS: OfferItem[] = [
     id: 'off-design-premium',
     category: 'design',
     tier: 'Premium',
-    title: 'Identité visuelle + IA',
+    title: 'Branding & Identité complète',
     price: '100 000',
     currency: 'FCFA',
-    description: 'Identité visuelle complète combinant direction artistique, logo et IA générative.',
+    description: 'Logo sur mesure, charte graphique, habillage profils réseaux sociaux et visuels IA.',
     features: [
-      { label: 'Logo principal + variantes', included: true },
+      { label: 'Logo principal + variantes vectorielles', included: true },
       { label: 'Palette de couleurs & typographie', included: true },
-      { label: '10 visuels réseaux + Shooting IA (5 photos)', included: true },
-      { label: 'Délai : 10 jours · Révisions illimitées', included: true },
-      { label: 'Guide de marque PDF', included: true },
+      { label: 'Habillage profils réseaux (photo de profil + bannière)', included: true },
+      { label: 'Visuels réseaux + Shooting IA inclus', included: true },
+      { label: 'Guide de marque PDF · Révisions incluses', included: true },
     ],
     popular: false,
     order: 3,

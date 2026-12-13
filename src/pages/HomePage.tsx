@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
   ArrowUpRight,
   Award,
   ChevronDown,
   Code2,
+  Cpu,
   Filter,
   GraduationCap,
   Layers,
@@ -12,7 +14,6 @@ import {
   Paintbrush,
   Palette,
   Plus,
-  Sparkles,
   Star,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -27,6 +28,7 @@ import {
 import { getUiCopy } from '../data/translations';
 import type { ArticleItem, ProjectItem, ServiceItem } from '../types/portfolio';
 import { ProjectCtaBanner } from '../components/ProjectCtaBanner';
+import { ScrollReveal } from '../components/ScrollReveal';
 import { ServiceEnvelopes } from '../components/ServiceEnvelopes';
 import { ServiceIcon } from '../components/ServiceIcon';
 import { SmartImage } from '../components/SmartImage';
@@ -42,42 +44,31 @@ interface HomePageProps {
 export function HomePage({ services, projects, articles, onNavigate }: HomePageProps) {
   const { lang } = useLanguage();
   const t = getUiCopy(lang);
+  const prefersReducedMotion = useReducedMotion();
 
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [charIndex, setCharIndex] = useState(0);
-  const [deleting, setDeleting] = useState(false);
+  const [serviceIndex, setServiceIndex] = useState(0);
   const [openEnvelopeSlug, setOpenEnvelopeSlug] = useState<string | null>(null);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [openTimelineIdx, setOpenTimelineIdx] = useState<number | null>(0);
   const [mobileZoomKey, setMobileZoomKey] = useState(0);
 
   useEffect(() => {
-    setRoleIndex(0);
-    setCharIndex(0);
-    setDeleting(false);
+    setServiceIndex(0);
   }, [lang]);
 
   useEffect(() => {
-    const roles = t.hero.roles;
-    const current = roles[roleIndex % roles.length];
-    const delay = deleting ? 55 : charIndex === current.length ? 1900 : 95;
+    const count = t.hero.animatedServices.length;
+    if (count <= 1) return;
 
-    const timer = window.setTimeout(() => {
-      if (!deleting && charIndex < current.length) {
-        setCharIndex((c) => c + 1);
-      } else if (!deleting && charIndex === current.length) {
-        setDeleting(true);
-      } else if (deleting && charIndex > 0) {
-        setCharIndex((c) => c - 1);
-      } else {
-        setDeleting(false);
-        setRoleIndex((r) => (r + 1) % roles.length);
-      }
-    }, delay);
+    const timer = window.setInterval(() => {
+      setServiceIndex((prev) => (prev + 1) % count);
+    }, 2800);
 
-    return () => window.clearTimeout(timer);
-  }, [charIndex, deleting, roleIndex, t.hero.roles]);
+    return () => window.clearInterval(timer);
+  }, [t.hero.animatedServices.length]);
 
+  const currentAnimatedService =
+    t.hero.animatedServices[serviceIndex % t.hero.animatedServices.length];
   const recentArticles = articles.slice(0, 3);
 
   const renderGroupIcon = (icon: 'code' | 'layers' | 'paintbrush') => {
@@ -93,29 +84,31 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
 
   return (
     <div className="w-full">
-      {/* 1. HERO (Prolongé sous la navbar fixe · Opacité mobile adoucie · Portrait collé au bandeau desktop) */}
+      {/* 1. HERO (Adaptatif clair/sombre sur mobile & desktop · Titre positionnement + phrase service animée) */}
       <section
         onClick={() => {
           if (window.innerWidth < 768) {
             setMobileZoomKey((k) => k + 1);
           }
         }}
-        className="relative overflow-hidden bg-[#09090d] md:bg-[#f9f8f6] dark:bg-[#09090d] pt-24 md:pt-24 pb-12 md:pb-0"
+        className="relative overflow-hidden bg-[#f9f8f6] dark:bg-[#09090d] pt-24 pb-12 md:pb-0 transition-colors duration-300"
       >
-        {/* Mobile Full-Bleed Portrait Background with Zoom → Dezoom (low opacity for crisp readability) */}
+        {/* Mobile Portrait Background positioned cleanly below fixed Navbar */}
         <div
           aria-hidden="true"
-          className="md:hidden absolute inset-0 overflow-hidden bg-[radial-gradient(circle_at_50%_28%,rgba(124,58,237,0.32),rgba(9,9,13,0.98)_76%)]"
+          className="md:hidden absolute inset-0 overflow-hidden bg-[radial-gradient(circle_at_50%_30%,rgba(124,58,237,0.14),rgba(249,248,246,0.96)_76%)] dark:bg-[radial-gradient(circle_at_50%_32%,rgba(124,58,237,0.32),rgba(9,9,13,0.98)_76%)] transition-colors duration-300"
         >
-          <img
-            key={mobileZoomKey}
-            src={HERO_PORTRAIT_IMG}
-            alt=""
-            decoding="async"
-            fetchPriority="high"
-            className="animate-hero-dezoom w-full h-full object-cover object-top opacity-35"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#09090d]/45 via-[#09090d]/72 to-[#09090d]/96" />
+          <div className="absolute top-16 inset-x-0 bottom-0 overflow-hidden">
+            <img
+              key={mobileZoomKey}
+              src={HERO_PORTRAIT_IMG}
+              alt=""
+              decoding="async"
+              fetchPriority="high"
+              className="animate-hero-dezoom w-full h-full object-cover object-top opacity-[0.20] dark:opacity-35 transition-opacity duration-300"
+            />
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-b from-[#f9f8f6]/20 via-[#f9f8f6]/68 to-[#f9f8f6] dark:from-[#09090d]/35 dark:via-[#09090d]/70 dark:to-[#09090d]/96" />
         </div>
 
         {/* Desktop Atmospheric Blobs (Violet électrique + léger or) */}
@@ -132,51 +125,50 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
             {/* Colonne gauche */}
             <div className="lg:col-span-7 text-center lg:text-left md:self-center md:pb-12 lg:pb-14">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-[#7c3aed]/20 md:bg-[#7c3aed]/10 dark:bg-[#9d7bff]/12 border border-[#9d7bff]/40 md:border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-xs font-medium text-[#e9d5ff] md:text-[#7c3aed] dark:text-[#c4b5fd] mb-5 backdrop-blur-xs">
-                <span className="w-2 h-2 rounded-full bg-[#22c55e]" />
-                <span>{t.hero.available}</span>
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[30px] bg-[#7c3aed]/[0.06] dark:bg-[#9d7bff]/[0.08] border border-[#7c3aed]/20 dark:border-[#9d7bff]/25 text-xs font-semibold tracking-wide text-[#7c3aed] dark:text-[#c4b5fd] mb-4 backdrop-blur-xs">
+                <i
+                  aria-hidden="true"
+                  className="fa-solid fa-signature text-[#c8820a] dark:text-[#f5b042] text-sm"
+                />
+                <span>{t.hero.eyebrow}</span>
               </div>
 
-              <h1 className="hidden md:block font-display font-extrabold tracking-tight leading-[1.08] mb-4">
-                <span className="block font-script text-2xl lg:text-3xl font-normal text-[#525866] dark:text-[#9ca3af] mb-1 tracking-normal">
-                  {t.hero.iam}
-                </span>
-                <span className="text-4xl lg:text-[52px] text-[#0d0d14] dark:text-white">
-                  {t.hero.roles[roleIndex % t.hero.roles.length].slice(0, charIndex)}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="animate-cursor-blink inline-block text-4xl lg:text-[52px] font-light text-[#7c3aed] dark:text-[#9d7bff] ml-1"
-                >
-                  |
+              <h1 className="font-display font-extrabold tracking-tight leading-[1.12] mb-3.5 text-[25px] min-[380px]:text-[28px] sm:text-4xl lg:text-[46px] text-[#0d0d14] dark:text-white">
+                <span className="block whitespace-nowrap">{t.hero.headlineLead}</span>
+                <span className="flex flex-nowrap items-baseline justify-center lg:justify-start gap-1.5 sm:gap-2.5 leading-[1.15] whitespace-nowrap">
+                  <span className="text-[21px] min-[360px]:text-[23px] min-[400px]:text-[26px] sm:text-4xl lg:text-[46px] shrink-0">
+                    {t.hero.headlineConnector}
+                  </span>
+                  <span className="inline-grid align-baseline overflow-hidden py-0.5 pr-1">
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={currentAnimatedService}
+                        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                        className="font-graceful inline-block whitespace-nowrap font-bold tracking-normal text-[25px] min-[360px]:text-[27px] min-[400px]:text-[30px] sm:text-[42px] lg:text-[52px] leading-[1.12] text-[#7c3aed] dark:text-[#d8b4fe]"
+                      >
+                        {currentAnimatedService}
+                        <span className="text-[#c8820a] dark:text-[#f5b042]">.</span>
+                      </motion.span>
+                    </AnimatePresence>
+                  </span>
                 </span>
               </h1>
 
-              <h1 className="md:hidden font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-4">
-                {t.hero.mobileRolePrefix}{' '}
-                <span className="text-[#c4b5fd]">Carlos Kouye</span>
-              </h1>
-
-              <p className="font-display text-base sm:text-lg font-medium text-slate-200 md:text-[#525866] dark:text-[#9ca3af] mb-4">
-                {t.hero.subtitlePre}{' '}
-                <span className="font-bold text-[#f5b042] md:text-[#c8820a] dark:text-[#f5b042]">
-                  {t.hero.subtitleGold}
-                </span>{' '}
-                {t.hero.subtitlePost}
-              </p>
-
-              <p className="text-sm sm:text-base text-slate-200/90 md:text-[#525866] dark:text-[#9ca3af] leading-relaxed max-w-lg mx-auto lg:mx-0 mb-7">
+              <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af] leading-relaxed max-w-xl mx-auto lg:mx-0 mb-6">
                 {t.hero.desc}
               </p>
 
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 mb-8">
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 mb-7">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onNavigate('/contact');
                   }}
-                  className="btn-brand-gradient inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-sm transition-all cursor-pointer"
+                  className="btn-brand-gradient inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all cursor-pointer"
                 >
                   {t.hero.ctaPrimary}
                   <ArrowRight className="w-4 h-4" />
@@ -187,49 +179,49 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                     e.stopPropagation();
                     onNavigate('/realisations');
                   }}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl border border-white/25 md:border-[#e4e0d8] dark:border-white/15 bg-white/10 md:bg-white dark:bg-white/[0.04] text-white md:text-[#0d0d14] dark:text-white hover:border-[#7c3aed] dark:hover:border-[#9d7bff] hover:text-[#7c3aed] dark:hover:text-[#c4b5fd] font-medium text-sm transition-all cursor-pointer backdrop-blur-xs"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-[#e4e0d8] dark:border-white/18 bg-white/85 dark:bg-white/[0.05] text-[#0d0d14] dark:text-white hover:border-[#7c3aed] dark:hover:border-[#9d7bff] hover:text-[#7c3aed] dark:hover:text-[#c4b5fd] font-medium text-sm transition-all cursor-pointer backdrop-blur-xs"
                 >
                   {t.hero.ctaSecondary}
                 </button>
               </div>
 
-              <div className="inline-flex items-center gap-6 sm:gap-8 pt-5 border-t border-white/20 md:border-[#e4e0d8] dark:border-white/10">
+              <div className="inline-flex items-center gap-6 sm:gap-8 pt-5 border-t border-[#e4e0d8] dark:border-white/12">
                 <div className="flex flex-col">
-                  <span className="font-display text-2xl sm:text-[26px] font-extrabold font-mono-nums text-white md:text-[#0d0d14] dark:text-white leading-none">
+                  <span className="font-display text-2xl sm:text-[26px] font-extrabold font-mono-nums text-[#0d0d14] dark:text-white leading-none">
                     5
-                    <span className="text-[#f5b042] md:text-[#c8820a] dark:text-[#f5b042] text-lg font-bold">
+                    <span className="text-[#c8820a] dark:text-[#f5b042] text-lg font-bold">
                       +
                     </span>
                   </span>
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-slate-300 md:text-[#525866] dark:text-[#9ca3af] mt-1.5">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-[#525866] dark:text-[#9ca3af] mt-1.5">
                     {t.hero.statProjects}
                   </span>
                 </div>
 
-                <div className="w-px h-8 bg-white/20 md:bg-[#e4e0d8] dark:bg-white/10" />
+                <div className="w-px h-8 bg-[#e4e0d8] dark:bg-white/12" />
 
                 <div className="flex flex-col">
-                  <span className="font-display text-2xl sm:text-[26px] font-extrabold font-mono-nums text-white md:text-[#0d0d14] dark:text-white leading-none">
+                  <span className="font-display text-2xl sm:text-[26px] font-extrabold font-mono-nums text-[#0d0d14] dark:text-white leading-none">
                     100
-                    <span className="text-[#f5b042] md:text-[#c8820a] dark:text-[#f5b042] text-lg font-bold">
+                    <span className="text-[#c8820a] dark:text-[#f5b042] text-lg font-bold">
                       %
                     </span>
                   </span>
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-slate-300 md:text-[#525866] dark:text-[#9ca3af] mt-1.5">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-[#525866] dark:text-[#9ca3af] mt-1.5">
                     {t.hero.statSatisfaction}
                   </span>
                 </div>
 
-                <div className="w-px h-8 bg-white/20 md:bg-[#e4e0d8] dark:bg-white/10" />
+                <div className="w-px h-8 bg-[#e4e0d8] dark:bg-white/12" />
 
                 <div className="flex flex-col">
-                  <span className="font-display text-2xl sm:text-[26px] font-extrabold font-mono-nums text-white md:text-[#0d0d14] dark:text-white leading-none">
+                  <span className="font-display text-2xl sm:text-[26px] font-extrabold font-mono-nums text-[#0d0d14] dark:text-white leading-none">
                     2
-                    <span className="text-[#f5b042] md:text-[#c8820a] dark:text-[#f5b042] text-lg font-bold ml-0.5">
+                    <span className="text-[#c8820a] dark:text-[#f5b042] text-lg font-bold ml-0.5">
                       {t.hero.statExpValue}
                     </span>
                   </span>
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-slate-300 md:text-[#525866] dark:text-[#9ca3af] mt-1.5">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-[#525866] dark:text-[#9ca3af] mt-1.5">
                     {t.hero.statExpLabel}
                   </span>
                 </div>
@@ -263,22 +255,22 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                 </div>
 
                 {/* 4 Badges flottants autour du portrait */}
-                <div className="animate-float-slow flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 dark:bg-[#15151f]/95 backdrop-blur-md border border-[#e4e0d8] dark:border-[#7c3aed]/40 shadow-lg absolute top-8 -left-2 z-20 text-xs font-semibold text-[#0d0d14] dark:text-slate-100">
+                <div className="animate-float-slow flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/95 dark:bg-[#15151f]/95 backdrop-blur-md border border-[#e4e0d8] dark:border-[#7c3aed]/40 shadow-lg absolute top-8 -left-2 z-20 text-xs font-semibold text-[#0d0d14] dark:text-slate-100">
                   <Code2 className="w-4 h-4 text-[#7c3aed] dark:text-[#9d7bff]" />
                   <span>{t.hero.badgeDev}</span>
                 </div>
 
-                <div className="animate-float-slow flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 dark:bg-[#15151f]/95 backdrop-blur-md border border-[#e4e0d8] dark:border-[#7c3aed]/40 shadow-lg absolute top-20 -right-2 z-20 text-xs font-semibold text-[#0d0d14] dark:text-slate-100">
+                <div className="animate-float-slow flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/95 dark:bg-[#15151f]/95 backdrop-blur-md border border-[#e4e0d8] dark:border-[#7c3aed]/40 shadow-lg absolute top-20 -right-2 z-20 text-xs font-semibold text-[#0d0d14] dark:text-slate-100">
                   <Palette className="w-4 h-4 text-[#7c3aed] dark:text-[#9d7bff]" />
                   <span>{t.hero.badgeDesign}</span>
                 </div>
 
-                <div className="animate-float-slow flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 dark:bg-[#15151f]/95 backdrop-blur-md border border-[#e4e0d8] dark:border-[#7c3aed]/40 shadow-lg absolute bottom-20 -left-4 z-20 text-xs font-semibold text-[#0d0d14] dark:text-slate-100">
-                  <Sparkles className="w-4 h-4 text-[#7c3aed] dark:text-[#c4b5fd]" />
+                <div className="animate-float-slow flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/95 dark:bg-[#15151f]/95 backdrop-blur-md border border-[#e4e0d8] dark:border-[#7c3aed]/40 shadow-lg absolute bottom-20 -left-4 z-20 text-xs font-semibold text-[#0d0d14] dark:text-slate-100">
+                  <Cpu className="w-4 h-4 text-[#7c3aed] dark:text-[#c4b5fd]" />
                   <span>{t.hero.badgeAi}</span>
                 </div>
 
-                <div className="animate-float-slow flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 dark:bg-[#15151f]/95 backdrop-blur-md border border-[#e4e0d8] dark:border-[#f5b042]/35 shadow-lg absolute bottom-10 -right-2 z-20 text-xs font-semibold text-[#0d0d14] dark:text-slate-100">
+                <div className="animate-float-slow flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/95 dark:bg-[#15151f]/95 backdrop-blur-md border border-[#e4e0d8] dark:border-[#f5b042]/35 shadow-lg absolute bottom-10 -right-2 z-20 text-xs font-semibold text-[#0d0d14] dark:text-slate-100">
                   <Filter className="w-4 h-4 text-[#c8820a] dark:text-[#f5b042]" />
                   <span>{t.hero.badgeFunnel}</span>
                 </div>
@@ -320,7 +312,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
       <section id="a-propos" className="bg-[#f1efe9] dark:bg-[#101017] py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            <div className="lg:col-span-5 relative">
+            <ScrollReveal className="lg:col-span-5 relative">
               <div className="relative rounded-2xl border border-[#e4e0d8] dark:border-[#262636] bg-gradient-to-br from-[#ede9fe] via-[#f5f3ff] to-[#fef3c7]/60 dark:from-[#1d1738] dark:via-[#151524] dark:to-[#101017] overflow-hidden aspect-[4/5] max-h-[470px] mx-auto flex items-end justify-center pt-5">
                 <SmartImage
                   src={HERO_PORTRAIT_IMG}
@@ -340,9 +332,9 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                   </span>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-7">
+            <ScrollReveal delay={0.08} className="lg:col-span-7">
               <span className="inline-block px-3.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-[1.4px] bg-[#7c3aed]/10 dark:bg-[#9d7bff]/12 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#c4b5fd] mb-4">
                 {t.about.badge}
               </span>
@@ -392,7 +384,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -400,7 +392,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
       {/* 4. SERVICES : 4 CARTES SUR UNE LIGNE SUR DESKTOP */}
       <section id="services" className="bg-[#f9f8f6] dark:bg-[#09090d] py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-14">
+          <ScrollReveal className="text-center max-w-2xl mx-auto mb-14">
             <span className="inline-block px-3.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-[1.4px] bg-[#7c3aed]/10 dark:bg-[#9d7bff]/12 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#c4b5fd] mb-4">
               {t.services.badge}
             </span>
@@ -411,54 +403,53 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
             <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af]">
               {t.services.subtitle}
             </p>
-          </div>
+          </ScrollReveal>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {services.map((svc, idx) => (
-              <article
-                key={svc.id}
-                className="rounded-2xl border border-[#e4e0d8] dark:border-[#262636] bg-white dark:bg-[#15151f] p-6 flex flex-col justify-between gap-5 shadow-sm hover:-translate-y-1.5 hover:border-[#7c3aed]/50 dark:hover:border-[#9d7bff]/50 transition-all duration-300"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-3 mb-5">
-                    <span className="font-display text-3xl font-extrabold font-mono-nums leading-none text-[#c8820a]/30 dark:text-[#f5b042]/28">
-                      0{idx + 1}.
-                    </span>
-                    <div className="w-12 h-12 rounded-xl bg-[#7c3aed]/10 dark:bg-[#9d7bff]/15 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#9d7bff] flex items-center justify-center shrink-0">
-                      <ServiceIcon name={svc.icon} className="w-6 h-6" />
+              <ScrollReveal key={svc.id} delay={idx * 0.06}>
+                <article className="h-full rounded-2xl border border-[#e4e0d8] dark:border-[#262636] bg-white dark:bg-[#15151f] p-6 flex flex-col justify-between gap-5 shadow-sm hover:-translate-y-1.5 hover:border-[#7c3aed]/50 dark:hover:border-[#9d7bff]/50 transition-all duration-300">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-5">
+                      <span className="font-display text-3xl font-extrabold font-mono-nums leading-none text-[#c8820a]/30 dark:text-[#f5b042]/28">
+                        0{idx + 1}.
+                      </span>
+                      <div className="w-12 h-12 rounded-xl bg-[#7c3aed]/10 dark:bg-[#9d7bff]/15 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#9d7bff] flex items-center justify-center shrink-0">
+                        <ServiceIcon name={svc.icon} className="w-6 h-6" />
+                      </div>
                     </div>
+
+                    <h3 className="font-display text-lg font-bold text-[#0d0d14] dark:text-[#f8fafc] mb-2.5 leading-snug">
+                      {svc.title}
+                    </h3>
+                    <p className="text-sm text-[#525866] dark:text-[#9ca3af] leading-relaxed mb-4">
+                      {svc.shortDesc}
+                    </p>
+                    <p className="text-xs font-medium text-[#7c3aed] dark:text-[#c4b5fd]">
+                      {svc.technologies.slice(0, 3).join(' · ')}
+                    </p>
                   </div>
 
-                  <h3 className="font-display text-lg font-bold text-[#0d0d14] dark:text-[#f8fafc] mb-2.5 leading-snug">
-                    {svc.title}
-                  </h3>
-                  <p className="text-sm text-[#525866] dark:text-[#9ca3af] leading-relaxed mb-4">
-                    {svc.shortDesc}
-                  </p>
-                  <p className="text-xs font-medium text-[#7c3aed] dark:text-[#c4b5fd]">
-                    {svc.technologies.slice(0, 3).join(' · ')}
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-[#e4e0d8]/80 dark:border-[#262636] flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/services')}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0d0d14] dark:text-[#f8fafc] hover:text-[#7c3aed] dark:hover:text-[#9d7bff] hover:underline cursor-pointer"
-                  >
-                    {t.services.more}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(`/realisations?service=${svc.slug}`)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#7c3aed] dark:text-[#9d7bff] hover:underline cursor-pointer"
-                  >
-                    {t.services.envelope}
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </article>
+                  <div className="pt-4 border-t border-[#e4e0d8]/80 dark:border-[#262636] flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/services')}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0d0d14] dark:text-[#f8fafc] hover:text-[#7c3aed] dark:hover:text-[#9d7bff] hover:underline cursor-pointer"
+                    >
+                      {t.services.more}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(`/realisations?service=${svc.slug}`)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#7c3aed] dark:text-[#9d7bff] hover:underline cursor-pointer"
+                    >
+                      {t.services.envelope}
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </article>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -470,7 +461,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
         className="bg-[#f1efe9] dark:bg-[#101017] border-y border-[#e4e0d8] dark:border-[#262636] py-20 lg:py-24"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-14">
+          <ScrollReveal className="text-center max-w-2xl mx-auto mb-14">
             <span className="inline-block px-3.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-[1.4px] bg-[#7c3aed]/10 dark:bg-[#9d7bff]/12 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#c4b5fd] mb-4">
               {t.skills.badge}
             </span>
@@ -481,40 +472,39 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
             <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af]">
               {t.skills.subtitle}
             </p>
-          </div>
+          </ScrollReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {SKILL_GROUPS.map((group, gIdx) => (
-              <div
-                key={group.title}
-                className="rounded-2xl border border-[#e4e0d8] dark:border-[#262636] bg-white dark:bg-[#15151f] p-6 sm:p-7 shadow-sm hover:-translate-y-1.5 hover:border-[#7c3aed]/50 dark:hover:border-[#9d7bff]/50 transition-all duration-300"
-              >
-                <div className="flex items-center gap-3 mb-5 pb-4 border-b border-[#e4e0d8] dark:border-[#262636]">
-                  <div className="w-11 h-11 rounded-xl bg-[#7c3aed]/10 dark:bg-[#9d7bff]/14 text-[#7c3aed] dark:text-[#9d7bff] flex items-center justify-center shrink-0">
-                    {renderGroupIcon(group.icon)}
-                  </div>
-                  <h3 className="font-display font-bold text-base text-[#0d0d14] dark:text-[#f8fafc]">
-                    {t.skills.groups[gIdx] || group.title}
-                  </h3>
-                </div>
-
-                <div className="flex flex-wrap gap-2.5">
-                  {group.items.map((item) => (
-                    <div
-                      key={item.name}
-                      className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#f9f8f6] dark:bg-[#0d0d14] border border-[#e4e0d8] dark:border-[#262636] hover:border-[#7c3aed] dark:hover:border-[#9d7bff] text-xs font-medium text-[#0d0d14] dark:text-[#e2e8f0] transition-colors"
-                    >
-                      <TechBadgeIcon
-                        iconUrl={item.iconUrl}
-                        fallbackKey={item.fallbackKey}
-                        alt={item.name}
-                        className="w-[18px] h-[18px]"
-                      />
-                      <span>{item.name}</span>
+              <ScrollReveal key={group.title} delay={gIdx * 0.08}>
+                <div className="h-full rounded-2xl border border-[#e4e0d8] dark:border-[#262636] bg-white dark:bg-[#15151f] p-6 sm:p-7 shadow-sm hover:-translate-y-1.5 hover:border-[#7c3aed]/50 dark:hover:border-[#9d7bff]/50 transition-all duration-300">
+                  <div className="flex items-center gap-3 mb-5 pb-4 border-b border-[#e4e0d8] dark:border-[#262636]">
+                    <div className="w-11 h-11 rounded-xl bg-[#7c3aed]/10 dark:bg-[#9d7bff]/14 text-[#7c3aed] dark:text-[#9d7bff] flex items-center justify-center shrink-0">
+                      {renderGroupIcon(group.icon)}
                     </div>
-                  ))}
+                    <h3 className="font-display font-bold text-base text-[#0d0d14] dark:text-[#f8fafc]">
+                      {t.skills.groups[gIdx] || group.title}
+                    </h3>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5">
+                    {group.items.map((item) => (
+                      <div
+                        key={item.name}
+                        className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#f9f8f6] dark:bg-[#0d0d14] border border-[#e4e0d8] dark:border-[#262636] hover:border-[#7c3aed] dark:hover:border-[#9d7bff] text-xs font-medium text-[#0d0d14] dark:text-[#e2e8f0] transition-colors"
+                      >
+                        <TechBadgeIcon
+                          iconUrl={item.iconUrl}
+                          fallbackKey={item.fallbackKey}
+                          alt={item.name}
+                          className="w-[18px] h-[18px]"
+                        />
+                        <span>{item.name}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -523,7 +513,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
       {/* 6. MES RÉALISATIONS */}
       <section id="realisations" className="bg-[#f9f8f6] dark:bg-[#09090d] py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-14">
+          <ScrollReveal className="text-center max-w-2xl mx-auto mb-14">
             <span className="inline-block px-3.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-[1.4px] bg-[#7c3aed]/10 dark:bg-[#9d7bff]/12 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#c4b5fd] mb-4">
               {t.envelopes.badge}
             </span>
@@ -534,7 +524,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
             <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af]">
               {t.envelopes.subtitle}
             </p>
-          </div>
+          </ScrollReveal>
 
           <ServiceEnvelopes
             services={services}
@@ -565,7 +555,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
         className="bg-[#f1efe9] dark:bg-[#101017] border-y border-[#e4e0d8] dark:border-[#262636] py-20 lg:py-24"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-14">
+          <ScrollReveal className="text-center max-w-2xl mx-auto mb-14">
             <span className="inline-block px-3.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-[1.4px] bg-[#7c3aed]/10 dark:bg-[#9d7bff]/12 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#c4b5fd] mb-4">
               {t.blog.badge}
             </span>
@@ -576,51 +566,50 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
             <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af]">
               {t.blog.subtitle}
             </p>
-          </div>
+          </ScrollReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {recentArticles.map((art) => (
-              <article
-                key={art.id}
-                className="group rounded-2xl border border-[#e4e0d8] dark:border-[#262636] bg-white dark:bg-[#15151f] overflow-hidden flex flex-col shadow-sm hover:-translate-y-1.5 hover:border-[#7c3aed]/50 dark:hover:border-[#9d7bff]/50 transition-all duration-300"
-              >
-                <button
-                  type="button"
-                  onClick={() => onNavigate(`/blog/${art.id}`)}
-                  className="block aspect-[16/10] w-full overflow-hidden cursor-pointer"
-                >
-                  <SmartImage
-                    src={art.imageUrl}
-                    alt={`${art.title} — ${art.category}`}
-                    fallbackTitle={art.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </button>
-                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-mono-nums text-[#525866] dark:text-[#9ca3af] mb-2">
-                      <span className="text-[#7c3aed] dark:text-[#9d7bff] font-semibold">
-                        {art.category}
-                      </span>{' '}
-                      · {art.date} · {art.readTime}
-                    </p>
-                    <h3 className="font-display text-lg font-bold text-[#0d0d14] dark:text-[#f8fafc] group-hover:text-[#7c3aed] dark:group-hover:text-[#9d7bff] transition-colors mb-2">
-                      {art.title}
-                    </h3>
-                    <p className="text-sm text-[#525866] dark:text-[#9ca3af] line-clamp-3 leading-relaxed">
-                      {art.excerpt}
-                    </p>
-                  </div>
+            {recentArticles.map((art, aIdx) => (
+              <ScrollReveal key={art.id} delay={aIdx * 0.08}>
+                <article className="h-full group rounded-2xl border border-[#e4e0d8] dark:border-[#262636] bg-white dark:bg-[#15151f] overflow-hidden flex flex-col shadow-sm hover:-translate-y-1.5 hover:border-[#7c3aed]/50 dark:hover:border-[#9d7bff]/50 transition-all duration-300">
                   <button
                     type="button"
                     onClick={() => onNavigate(`/blog/${art.id}`)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7c3aed] dark:text-[#9d7bff] hover:gap-2.5 transition-all self-start cursor-pointer"
+                    className="block aspect-[16/10] w-full overflow-hidden cursor-pointer"
                   >
-                    {t.blog.readMore}
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <SmartImage
+                      src={art.imageUrl}
+                      alt={`${art.title} — ${art.category}`}
+                      fallbackTitle={art.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
                   </button>
-                </div>
-              </article>
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-mono-nums text-[#525866] dark:text-[#9ca3af] mb-2">
+                        <span className="text-[#7c3aed] dark:text-[#9d7bff] font-semibold">
+                          {art.category}
+                        </span>{' '}
+                        · {art.date} · {art.readTime}
+                      </p>
+                      <h3 className="font-display text-lg font-bold text-[#0d0d14] dark:text-[#f8fafc] group-hover:text-[#7c3aed] dark:group-hover:text-[#9d7bff] transition-colors mb-2">
+                        {art.title}
+                      </h3>
+                      <p className="text-sm text-[#525866] dark:text-[#9ca3af] line-clamp-3 leading-relaxed">
+                        {art.excerpt}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(`/blog/${art.id}`)}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7c3aed] dark:text-[#9d7bff] hover:gap-2.5 transition-all self-start cursor-pointer"
+                    >
+                      {t.blog.readMore}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </article>
+              </ScrollReveal>
             ))}
           </div>
 
@@ -647,7 +636,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             {/* Colonne gauche */}
-            <div className="lg:col-span-5">
+            <ScrollReveal className="lg:col-span-5">
               <span className="inline-block px-3.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-[1.4px] bg-[#7c3aed]/10 dark:bg-[#9d7bff]/12 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#c4b5fd] mb-4">
                 {t.timeline.badge}
               </span>
@@ -713,10 +702,10 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                   <ArrowUpRight className="w-4 h-4" />
                 </a>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Colonne droite : Liste Accordéon Interactive */}
-            <div className="lg:col-span-7 space-y-3.5">
+            <ScrollReveal delay={0.08} className="lg:col-span-7 space-y-3.5">
               {DEFAULT_TIMELINE.map((item, idx) => {
                 const isOpen = openTimelineIdx === idx;
                 const initial = item.title.trim().charAt(0).toUpperCase();
@@ -783,7 +772,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                   </div>
                 );
               })}
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -791,7 +780,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
       {/* 9. FAQ */}
       <section className="bg-[#f1efe9] dark:bg-[#101017] border-t border-[#e4e0d8] dark:border-[#262636] py-20 lg:py-24">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+          <ScrollReveal className="text-center mb-12">
             <span className="inline-block px-3.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-[1.4px] bg-[#7c3aed]/10 dark:bg-[#9d7bff]/12 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#c4b5fd] mb-4">
               {t.faq.badge}
             </span>
@@ -802,9 +791,9 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
             <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af]">
               {t.faq.subtitle}
             </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="space-y-3">
+          <ScrollReveal delay={0.06} className="space-y-3">
             {DEFAULT_FAQ.map((faq, idx) => {
               const isOpen = openFaqIdx === idx;
               return (
@@ -840,7 +829,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                 </div>
               );
             })}
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 

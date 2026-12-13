@@ -174,7 +174,47 @@ function mapServiceRow(row: Row): ServiceItem {
   };
 }
 
+const GALLERY_MARKER_RE = /\n*<!--gallery:(\[[\s\S]*?\])-->\s*$/;
+
+function parseGalleryData(rawDescription: string, rawGalleryColumn: unknown): {
+  cleanDescription: string;
+  gallery: string[];
+} {
+  let cleanDescription = rawDescription;
+  let fallbackUrls: string[] = [];
+
+  const match = rawDescription.match(GALLERY_MARKER_RE);
+  if (match) {
+    cleanDescription = rawDescription.replace(GALLERY_MARKER_RE, '').trim();
+    try {
+      const parsed = JSON.parse(match[1]);
+      if (Array.isArray(parsed)) {
+        fallbackUrls = parsed.filter((u): u is string => typeof u === 'string' && u.trim().length > 0);
+      }
+    } catch {
+      // ignore malformed fallback block
+    }
+  }
+
+  const colUrls = Array.isArray(rawGalleryColumn)
+    ? rawGalleryColumn.filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
+    : [];
+
+  const merged = Array.from(new Set([...colUrls, ...fallbackUrls]));
+  return { cleanDescription, gallery: merged };
+}
+
+function attachGalleryFallback(description: string, gallery: string[]): string {
+  const clean = description.replace(GALLERY_MARKER_RE, '').trim();
+  if (gallery.length === 0) return clean;
+  return `${clean}\n\n<!--gallery:${JSON.stringify(gallery)}-->`;
+}
+
 function mapProjectRow(row: Row): ProjectItem {
+  const { cleanDescription, gallery } = parseGalleryData(
+    String(row.description ?? ''),
+    row.gallery,
+  );
   return {
     id: String(row.id ?? ''),
     serviceSlug: String(row.service_slug ?? ''),
@@ -182,7 +222,7 @@ function mapProjectRow(row: Row): ProjectItem {
     subCategory: row.sub_category ? String(row.sub_category) : '',
     title: String(row.title ?? ''),
     summary: String(row.summary ?? ''),
-    description: String(row.description ?? ''),
+    description: cleanDescription,
     client: String(row.client ?? ''),
     date: String(row.date ?? '2025'),
     duration: String(row.duration ?? '7 jours'),
@@ -190,6 +230,7 @@ function mapProjectRow(row: Row): ProjectItem {
     challenges: Array.isArray(row.challenges) ? (row.challenges as ProjectChallenge[]) : [],
     results: Array.isArray(row.results) ? (row.results as ProjectResult[]) : [],
     imageUrl: String(row.image_url ?? ''),
+    gallery,
     liveUrl: row.live_url ? String(row.live_url) : '',
     featured: Boolean(row.featured ?? false),
     updatedAt: row.updated_at ? String(row.updated_at) : undefined,
@@ -809,33 +850,56 @@ export async function saveProjectItem(item: ProjectItem): Promise<void> {
   const rawImageUrl = (item.imageUrl || '').trim();
   const imageUrlSupabase = rawImageUrl.slice(0, 500000);
   const imageUrlFirestore = rawImageUrl.slice(0, 500);
+  const galleryClean = Array.isArray(item.gallery)
+    ? Array.from(
+        new Set(
+          item.gallery
+            .map((u) => u.trim())
+            .filter((u) => u.length > 0 && u.length <= 500000),
+        ),
+      ).slice(0, 12)
+    : [];
   const liveUrl = (item.liveUrl || '').trim().slice(0, 500);
   const featured = Boolean(item.featured);
 
   if (isSupabaseEnabled && supabase) {
-    const { error } = await supabase.from('projects').upsert(
-      {
-        id,
-        service_slug: serviceSlug,
-        service_label: serviceLabel,
-        sub_category: subCategory,
-        title,
-        summary,
-        description,
-        client,
-        date,
-        duration,
-        technologies,
-        challenges,
-        results,
-        image_url: imageUrlSupabase,
-        live_url: liveUrl,
-        featured,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'id' },
-    );
-    if (error) throw new Error(error.message);
+    const baseRow = {
+      id,
+      service_slug: serviceSlug,
+      service_label: serviceLabel,
+      sub_category: subCategory,
+      title,
+      summary,
+      description,
+      client,
+      date,
+      duration,
+      technologies,
+      challenges,
+      results,
+      image_url: imageUrlSupabase,
+      live_url: liveUrl,
+      featured,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { error } = await supabase
+      .from('projects')
+      .upsert({ ...baseRow, gallery: galleryClean }, { onConflict: 'id' });
+
+    if (error) {
+      if (error.message.toLowerCase().includes('gallery')) {
+        const { error: fallbackError } = await supabase
+          .from('projects')
+          .upsert(
+            { ...baseRow, description: attachGalleryFallback(description, galleryClean) },
+            { onConflict: 'id' },
+          );
+        if (fallbackError) throw new Error(fallbackError.message);
+        return;
+      }
+      throw new Error(error.message);
+    }
     return;
   }
 
@@ -855,6 +919,7 @@ export async function saveProjectItem(item: ProjectItem): Promise<void> {
       challenges,
       results,
       imageUrl: imageUrlFirestore,
+      gallery: galleryClean.filter((u) => u.length <= 1200),
       liveUrl,
       featured,
       updatedAt: serverTimestamp(),
@@ -1044,29 +1109,56 @@ export async function seedMissingCatalogDefaults(missing: {
 
     if (missing.projects) {
       await supabase.from('projects').delete().eq('id', 'proj-ia-auto');
-      const { error } = await supabase.from('projects').upsert(
-        DEFAULT_PROJECTS.map((p) => ({
-          id: p.id,
-          service_slug: p.serviceSlug,
-          service_label: p.serviceLabel,
-          sub_category: p.subCategory || '',
-          title: p.title,
-          summary: p.summary,
-          description: p.description,
-          client: p.client,
-          date: p.date,
-          duration: p.duration,
-          technologies: p.technologies,
-          challenges: p.challenges,
-          results: p.results,
-          image_url: p.imageUrl,
-          live_url: p.liveUrl || '',
-          featured: Boolean(p.featured),
-          updated_at: nowIso,
-        })),
-        { onConflict: 'id' },
-      );
-      if (error) throw new Error(error.message);
+      const projectRows = DEFAULT_PROJECTS.map((p) => ({
+        id: p.id,
+        service_slug: p.serviceSlug,
+        service_label: p.serviceLabel,
+        sub_category: p.subCategory || '',
+        title: p.title,
+        summary: p.summary,
+        description: p.description,
+        client: p.client,
+        date: p.date,
+        duration: p.duration,
+        technologies: p.technologies,
+        challenges: p.challenges,
+        results: p.results,
+        image_url: p.imageUrl,
+        gallery: p.gallery || [],
+        live_url: p.liveUrl || '',
+        featured: Boolean(p.featured),
+        updated_at: nowIso,
+      }));
+      const { error } = await supabase.from('projects').upsert(projectRows, { onConflict: 'id' });
+      if (error) {
+        if (error.message.toLowerCase().includes('gallery')) {
+          const { error: fallbackErr } = await supabase.from('projects').upsert(
+            DEFAULT_PROJECTS.map((p) => ({
+              id: p.id,
+              service_slug: p.serviceSlug,
+              service_label: p.serviceLabel,
+              sub_category: p.subCategory || '',
+              title: p.title,
+              summary: p.summary,
+              description: attachGalleryFallback(p.description, p.gallery || []),
+              client: p.client,
+              date: p.date,
+              duration: p.duration,
+              technologies: p.technologies,
+              challenges: p.challenges,
+              results: p.results,
+              image_url: p.imageUrl,
+              live_url: p.liveUrl || '',
+              featured: Boolean(p.featured),
+              updated_at: nowIso,
+            })),
+            { onConflict: 'id' },
+          );
+          if (fallbackErr) throw new Error(fallbackErr.message);
+        } else {
+          throw new Error(error.message);
+        }
+      }
     }
 
     if (missing.articles) {

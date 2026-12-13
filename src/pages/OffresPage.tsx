@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { getUiCopy } from '../data/translations';
 import { PageHeader } from '../components/PageHeader';
 import { ProjectCtaBanner } from '../components/ProjectCtaBanner';
+import { ScrollReveal } from '../components/ScrollReveal';
 import type { OfferItem } from '../types/portfolio';
 
 interface OffresPageProps {
@@ -80,10 +81,10 @@ export function OffresPage({ offers, onNavigate }: OffresPageProps) {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-            {filteredOffers.map((offer) => (
+            {filteredOffers.map((offer, oIdx) => (
+              <ScrollReveal key={offer.id} delay={oIdx * 0.08}>
               <div
-                key={offer.id}
-                className={`rounded-2xl p-7 flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1 ${
+                className={`h-full rounded-2xl p-7 flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1 ${
                   offer.popular
                     ? 'border-2 border-[#6d4aff] dark:border-[#a07cff] bg-white dark:bg-[#181832] shadow-md'
                     : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] shadow-sm'
@@ -157,6 +158,7 @@ export function OffresPage({ offers, onNavigate }: OffresPageProps) {
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
+              </ScrollReveal>
             ))}
           </div>
         )}

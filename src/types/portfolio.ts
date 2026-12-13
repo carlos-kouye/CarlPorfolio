@@ -46,6 +46,7 @@ export interface ProjectItem {
   challenges: ProjectChallenge[];
   results: ProjectResult[];
   imageUrl: string;
+  gallery?: string[];
   liveUrl?: string;
   featured?: boolean;
   updatedAt?: string;

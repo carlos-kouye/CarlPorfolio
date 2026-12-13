@@ -11,6 +11,7 @@ import {
   FileText,
   FolderKanban,
   ImagePlus,
+  Images,
   Layers,
   Lock,
   LogIn,
@@ -35,6 +36,7 @@ import {
   HERO_PORTRAIT_IMG,
   MAINTENANCE_IMG,
   OWNER_PROFILE,
+  SERVICE_SUBCATEGORIES_MAP,
   WORKSPACE_IMG,
 } from '../data/defaultData';
 import { useAuth } from '../context/AuthContext';
@@ -160,6 +162,8 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
   const [editingOffer, setEditingOffer] = useState<OfferItem | null>(null);
   const [offerFeaturesText, setOfferFeaturesText] = useState('');
   const [uploadingImage, setUploadingImage] = useState<'project' | 'article' | null>(null);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
+  const [galleryUrlInput, setGalleryUrlInput] = useState('');
 
   const flashBanner = (type: 'ok' | 'err', text: string) => {
     setBannerMsg({ type, text });
@@ -445,24 +449,31 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
   // Project CRUD
   const openProjectEditor = (proj?: ProjectItem) => {
     const firstSvc = services[0] || { slug: 'developpement-web', title: 'Développement web' };
-    const target: ProjectItem = proj || {
-      id: '',
-      serviceSlug: firstSvc.slug,
-      serviceLabel: firstSvc.title,
-      title: '',
-      summary: '',
-      description: '',
-      client: '',
-      date: '2025',
-      duration: '7 jours',
-      technologies: [],
-      challenges: [],
-      results: [],
-      imageUrl: FUNNEL_IMG,
-      liveUrl: '',
-      featured: true,
-    };
+    const target: ProjectItem = proj
+      ? {
+          ...proj,
+          gallery: proj.gallery || [],
+        }
+      : {
+          id: '',
+          serviceSlug: firstSvc.slug,
+          serviceLabel: firstSvc.title,
+          title: '',
+          summary: '',
+          description: '',
+          client: '',
+          date: '2025',
+          duration: '7 jours',
+          technologies: [],
+          challenges: [],
+          results: [],
+          imageUrl: FUNNEL_IMG,
+          gallery: [],
+          liveUrl: '',
+          featured: true,
+        };
     setEditingProject(target);
+    setGalleryUrlInput('');
     setProjTechText(target.technologies.join(', '));
     setProjChallengesText(
       target.challenges.map((c) => `${c.challenge} | ${c.solution}`).join('\n'),
@@ -546,6 +557,57 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
     } finally {
       setUploadingImage(null);
     }
+  };
+
+  const handleGalleryUpload = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setUploadingGallery(true);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of Array.from(files)) {
+        const url = await uploadPortfolioImage(file, 'projects');
+        uploadedUrls.push(url);
+      }
+      setEditingProject((prev) => {
+        if (!prev) return prev;
+        const next = Array.from(new Set([...(prev.gallery || []), ...uploadedUrls]));
+        return { ...prev, gallery: next };
+      });
+      flashBanner(
+        'ok',
+        `${uploadedUrls.length} visuel${uploadedUrls.length > 1 ? 's' : ''} ajouté${uploadedUrls.length > 1 ? 's' : ''} à la galerie. Pensez à enregistrer.`,
+      );
+    } catch (err) {
+      flashBanner(
+        'err',
+        err instanceof Error ? err.message : 'Impossible d’importer un des visuels de la galerie.',
+      );
+    } finally {
+      setUploadingGallery(false);
+    }
+  };
+
+  const handleAddGalleryUrl = () => {
+    const clean = galleryUrlInput.trim();
+    if (!clean) return;
+    setEditingProject((prev) => {
+      if (!prev) return prev;
+      const existing = prev.gallery || [];
+      if (existing.includes(clean)) return prev;
+      return { ...prev, gallery: [...existing, clean] };
+    });
+    setGalleryUrlInput('');
+  };
+
+  const handleRemoveGalleryUrl = (index: number) => {
+    setEditingProject((prev) => {
+      if (!prev) return prev;
+      const existing = prev.gallery || [];
+      return {
+        ...prev,
+        gallery: existing.filter((_, idx) => idx !== index),
+      };
+    });
   };
 
   // Article CRUD
@@ -1292,7 +1354,7 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
                   </div>
                   <div className="sm:col-span-2">
                     <label className="block font-semibold mb-1">
-                      Sous-catégorie (utile pour Design : Affiches, Social Media, Shooting IA...)
+                      Sous-catégorie (classement dans le dossier : Affiches, Shooting IA, Sites vitrines...)
                     </label>
                     <input
                       value={editingProject.subCategory || ''}
@@ -1303,18 +1365,27 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
                       className="w-full px-3 py-2 rounded-lg border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f6f4ef] dark:bg-[#0e0e1d] mb-1.5"
                     />
                     <div className="flex flex-wrap gap-1.5">
-                      {DESIGN_SUBCATEGORIES.map((sub) => (
-                        <button
-                          key={sub}
-                          type="button"
-                          onClick={() =>
-                            setEditingProject({ ...editingProject, subCategory: sub })
-                          }
-                          className="px-2.5 py-1 rounded border border-[#e0dbcf] dark:border-[#2a2a4a] text-[11px] hover:border-[#6d4aff] dark:hover:border-[#a07cff] cursor-pointer"
-                        >
-                          {sub}
-                        </button>
-                      ))}
+                      {(SERVICE_SUBCATEGORIES_MAP[editingProject.serviceSlug] || DESIGN_SUBCATEGORIES).map(
+                        (sub) => {
+                          const isSelected = editingProject.subCategory === sub;
+                          return (
+                            <button
+                              key={sub}
+                              type="button"
+                              onClick={() =>
+                                setEditingProject({ ...editingProject, subCategory: sub })
+                              }
+                              className={`px-2.5 py-1 rounded border text-[11px] cursor-pointer transition-colors ${
+                                isSelected
+                                  ? 'border-[#6d4aff] dark:border-[#a07cff] bg-[#6d4aff]/10 dark:bg-[#a07cff]/15 text-[#6d4aff] dark:text-[#a07cff] font-semibold'
+                                  : 'border-[#e0dbcf] dark:border-[#2a2a4a] hover:border-[#6d4aff] dark:hover:border-[#a07cff]'
+                              }`}
+                            >
+                              {sub}
+                            </button>
+                          );
+                        },
+                      )}
                     </div>
                   </div>
                   <div>
@@ -1421,6 +1492,86 @@ export function AdminPage({ onNavigate, onRefreshPublicCatalog }: AdminPageProps
                       className="w-full px-3 py-2 rounded-lg border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f6f4ef] dark:bg-[#0e0e1d]"
                     />
                   </div>
+                </div>
+
+                {/* Galerie photos supplémentaires */}
+                <div className="rounded-xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-[#f6f4ef]/70 dark:bg-[#0e0e1d]/70 p-4 space-y-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Images className="w-4 h-4 text-[#6d4aff] dark:text-[#a07cff]" />
+                      <span className="font-semibold">
+                        Galerie photos supplémentaires (Shooting IA, affiches, multi-visuels)
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-[#6d4aff]/10 dark:bg-[#a07cff]/15 text-[#6d4aff] dark:text-[#a07cff] font-mono text-[10px] font-bold">
+                        {(editingProject.gallery || []).length}
+                      </span>
+                    </div>
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#6d4aff]/10 dark:bg-[#a07cff]/15 text-[#6d4aff] dark:text-[#a07cff] font-semibold hover:bg-[#6d4aff]/20 cursor-pointer">
+                      <ImagePlus className="w-3.5 h-3.5" />
+                      {uploadingGallery ? 'Import en cours...' : 'Ajouter plusieurs photos'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        disabled={uploadingGallery}
+                        onChange={(e) => {
+                          const files = e.target.files;
+                          void handleGalleryUpload(files);
+                          e.target.value = '';
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={galleryUrlInput}
+                      onChange={(e) => setGalleryUrlInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddGalleryUrl();
+                        }
+                      }}
+                      placeholder="Ou coller une URL d'image (https://...) puis cliquer sur Ajouter"
+                      className="flex-1 px-3 py-1.5 rounded-lg border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#13131f]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddGalleryUrl}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#6d4aff] dark:border-[#a07cff] text-[#6d4aff] dark:text-[#a07cff] font-semibold hover:bg-[#6d4aff]/10 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Ajouter
+                    </button>
+                  </div>
+
+                  {(editingProject.gallery || []).length > 0 && (
+                    <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2.5 pt-1">
+                      {(editingProject.gallery || []).map((url, idx) => (
+                        <div
+                          key={`${url}-${idx}`}
+                          className="relative group rounded-lg overflow-hidden border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#13131f] aspect-[4/3]"
+                        >
+                          <SmartImage
+                            src={url}
+                            alt={`Galerie ${idx + 1}`}
+                            fallbackTitle={`#${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveGalleryUrl(idx)}
+                            title="Retirer cette image"
+                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 text-white flex items-center justify-center opacity-90 hover:bg-red-600 cursor-pointer"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="text-xs space-y-3">

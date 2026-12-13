@@ -5,6 +5,7 @@ import { getUiCopy } from '../data/translations';
 import type { ProjectItem, ServiceItem } from '../types/portfolio';
 import { PageHeader } from '../components/PageHeader';
 import { ProjectCtaBanner } from '../components/ProjectCtaBanner';
+import { ScrollReveal } from '../components/ScrollReveal';
 import { ServiceEnvelopes } from '../components/ServiceEnvelopes';
 import { SmartImage } from '../components/SmartImage';
 
@@ -226,12 +227,12 @@ export function RealisationsPage({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredProjects.map((proj) => {
+              {filteredProjects.map((proj, pIdx) => {
                 const topResult = proj.results[0];
                 return (
+                  <ScrollReveal key={proj.id} delay={pIdx * 0.05}>
                   <article
-                    key={proj.id}
-                    className="group rounded-2xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] overflow-hidden flex flex-col shadow-sm hover:-translate-y-1.5 transition-all duration-300"
+                    className="h-full group rounded-2xl border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] overflow-hidden flex flex-col shadow-sm hover:-translate-y-1.5 transition-all duration-300"
                   >
                     <button
                       type="button"
@@ -300,6 +301,7 @@ export function RealisationsPage({
                       </div>
                     </div>
                   </article>
+                  </ScrollReveal>
                 );
               })}
             </div>
