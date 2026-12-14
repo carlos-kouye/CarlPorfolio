@@ -80,9 +80,15 @@ export function OffresPage({ offers, onNavigate }: OffresPageProps) {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {filteredOffers.map((offer, oIdx) => (
-              <ScrollReveal key={offer.id} delay={oIdx * 0.08}>
+              <ScrollReveal
+                key={offer.id}
+                delay={oIdx * 0.08}
+                className={
+                  oIdx === 2 && filteredOffers.length === 3 ? 'md:col-span-2 lg:col-span-1' : ''
+                }
+              >
               <div
                 className={`h-full rounded-2xl p-7 flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1 ${
                   offer.popular

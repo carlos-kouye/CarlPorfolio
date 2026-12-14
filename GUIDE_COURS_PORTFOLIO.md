@@ -128,37 +128,46 @@ Voici où se trouve chaque élément important :
 
 ```text
 /
-├── index.html                  → Balises SEO <title>, <meta>, polices Google (Space Grotesk, Inter, Dancing Script)
+├── index.html                  → Balises SEO <title>, <meta>, polices Google (Space Grotesk, Inter, Cormorant Garamond, JetBrains Mono)
 ├── vercel.json                 → Indispensable pour que /admin, /blog, /services fonctionnent sur Vercel
 ├── firebase-applet-config.json → Identifiants publics de ton projet Firebase Firestore
 ├── firestore.rules             → Règles de sécurité de la base de données
-├── .env.example                → Modèle des variables d'environnement optionnelles (EmailJS)
+├── supabase_setup.sql          → Script SQL complet des 7 tables Supabase (avec colonne gallery JSONB)
+├── .env.example                → Modèle des variables d'environnement optionnelles (Supabase, EmailJS)
 └── src/
-    ├── index.css               → Palette violet clair/sombre, polices, animation marquee
-    ├── types/portfolio.ts      → Structure des objets (ServiceItem, ProjectItem, ArticleItem...)
-    ├── data/defaultData.ts     → Tes textes de base, profil, FAQ, parcours et données de démarrage
+    ├── main.tsx                → Point d'entrée React + import global de Font Awesome (@fortawesome/fontawesome-free)
+    ├── index.css               → Palette clair/sombre (--bg-canvas, --accent-violet...), polices (.font-graceful), animations (@keyframes heroDezoom)
+    ├── types/portfolio.ts      → Structure des objets (ServiceItem, ProjectItem avec gallery[], ArticleItem...)
+    ├── data/
+    │   ├── defaultData.ts      → Profil (WhatsApp, e-mail), FAQ, parcours, sous-catégories Design IA et données par défaut
+    │   └── translations.ts     → TOUS les textes statiques FR/EN (Hero, phrases animées, À propos, Services, Offres, Footer...)
     ├── lib/
     │   ├── firebase.ts         → Connexion Firebase Auth & Firestore
-    │   └── portfolioApi.ts     → TOUTES les fonctions qui lisent/écrivent dans la base de données
+    │   ├── supabase.ts         → Connexion client Supabase
+    │   └── portfolioApi.ts     → TOUTES les fonctions qui lisent/écrivent dans la base de données (Supabase ou Firebase)
     ├── context/
     │   ├── ThemeContext.tsx    → Gestion du mode Clair / Sombre (sauvegardé dans localStorage)
-    │   └── AuthContext.tsx     → Connexion Google Admin (autorise uniquement kouyecarlos@gmail.com)
+    │   ├── LanguageContext.tsx → Gestion du changement de langue FR / EN
+    │   └── AuthContext.tsx     → Connexion Admin (Supabase e-mail/mot de passe ou Google Firebase)
     ├── components/
     │   ├── Navbar.tsx          → Barre de navigation supérieure + menu mobile
     │   ├── Footer.tsx          → Pied de page (double-clic discret sur © pour ouvrir /admin)
-    │   ├── FloatingActions.tsx → Boutons flottants (Thème clair/sombre, Haut de page, WhatsApp)
-    │   ├── ServiceEnvelopes.tsx→ Tes enveloppes animées par service qui s'ouvrent sur les projets
+    │   ├── FloatingActions.tsx → Boutons flottants (Haut de page, WhatsApp)
+    │   ├── PageHeader.tsx      → En-tête réutilisable des sous-pages (Services, Offres, Réalisations, Blog, Contact)
+    │   ├── ScrollReveal.tsx    → Animation fluide à l'apparition lors du défilement (scroll)
+    │   ├── ProjectSpotlightDeck.tsx → Accordéon dynamique des 5 projets phares (horizontal desktop, vertical mobile/tablette)
+    │   ├── ServiceEnvelopes.tsx→ Enveloppes animées, filtres sous-catégories, carrousel & visionneuse Lightbox zoomable
     │   └── AnalyticsCharts.tsx → Graphiques SVG de visites et demandes dans l'Admin
     ├── pages/
-    │   ├── HomePage.tsx        → Page d'accueil complète
-    │   ├── ServicesPage.tsx    → Page Services détaillée
-    │   ├── OffresPage.tsx      → Page Tarifs FCFA par catégorie
-    │   ├── RealisationsPage.tsx→ Page Enveloppes & Galeries projets
-    │   ├── ProjetPage.tsx      → Étude de cas complète d'un projet (/realisations/:id)
-    │   ├── BlogPage.tsx        → Articles + Newsletter Firestore
+    │   ├── HomePage.tsx        → Page d'accueil complète (Hero adaptatif clair/sombre, À propos, Services, Compétences, Parcours, FAQ)
+    │   ├── ServicesPage.tsx    → Page Services détaillée + méthode de travail
+    │   ├── OffresPage.tsx      → Page Tarifs FCFA par catégorie (responsive 1 / 2 / 3 colonnes)
+    │   ├── RealisationsPage.tsx→ Page Enveloppes & Catalogue filtrable
+    │   ├── ProjetPage.tsx      → Étude de cas complète d'un projet (/realisations/:id) + galerie zoomable
+    │   ├── BlogPage.tsx        → Articles + Newsletter
     │   ├── ArticlePage.tsx     → Lecture d'un article + partage social
-    │   ├── ContactPage.tsx     → Formulaire relié à Firestore + coordonnées
-    │   └── AdminPage.tsx       → Ton tableau de bord complet (/admin)
+    │   ├── ContactPage.tsx     → Formulaire + coordonnées
+    │   └── AdminPage.tsx       → Ton tableau de bord complet (/admin) avec upload multi-photos
     └── App.tsx                 → Routeur SPA reliant toutes les pages
 ```
 
@@ -175,10 +184,34 @@ Voici où se trouve chaque élément important :
    - Ajouter de nouveaux projets avec lien live et captures.
    - Lire les messages clients, noter ton suivi et voir tes graphiques de visites.
 
-### Option B — Directement dans le code (hors ligne)
-- **Changer ton numéro WhatsApp, e-mail ou horaires** : modifie `OWNER_PROFILE` au début de `src/data/defaultData.ts`.
-- **Changer tes photos (dont ta photo PNG détourée du Hero)** : place ton image détourée dans `public/img/carlos-hero.png` puis remplace `HERO_PORTRAIT_IMG` dans `src/data/defaultData.ts` par `'/img/carlos-hero.png'`. Le Hero est déjà prévu sans boîte ni étiquette sur ton buste pour intégrer parfaitement un PNG transparent.
-- **Ajuster les couleurs principales (violet / bleu / or)** : modifie les variables CSS dans `src/index.css` (`--accent-violet`, `--bg-canvas`, etc.).
+### Option B — Directement dans le code (textes, responsive, style)
+
+#### 1. Modifier tes textes, titres et phrases animées (FR / EN)
+- **`src/data/translations.ts`** :
+  - `fr.hero` / `en.hero` : modifie le badge (`eyebrow`), la 1re ligne du titre (`headlineLead`), le mot de liaison (`headlineConnector`), la liste qui défile automatiquement (`animatedServices`), la description (`desc`) et les boutons.
+  - `fr.about` / `en.about` : modifie le titre et les paragraphes de la section **À propos** (`titleStart`, `titleAccent`, `p1Body`, `p2`).
+- **`src/data/defaultData.ts`** :
+  - `OWNER_PROFILE` : numéro WhatsApp, e-mail, localisation.
+  - `HERO_PORTRAIT_IMG` : chemin vers ton portrait PNG détouré (dans `public/assets/...`).
+  - `DESIGN_SUBCATEGORIES` : liste des sous-catégories affichées dans le dossier Design & IA.
+
+#### 2. Modifier la disposition et le responsive (Mobile / Tablette / Desktop)
+Dans Tailwind CSS, les préfixes contrôlent chaque taille d'écran :
+- **Sans préfixe** : s'applique sur **tous les téléphones** à partir de `320px` (mobile d'abord).
+- **`min-[380px]:`** / **`sm:`** (`≥ 640px`) : grands téléphones et petites tablettes.
+- **`md:`** (`≥ 768px`) : **tablettes** (iPad portrait, Galaxy Tab…).
+- **`lg:`** (`≥ 1024px`) : **ordinateurs portables & desktop**.
+- **`clamp(min, vw, max)`** : adapte automatiquement la taille d'un texte selon la largeur exacte de l'écran du téléphone.
+
+**Où retoucher chaque zone visuelle :**
+- **`src/pages/HomePage.tsx`** :
+  - **Hero mobile & desktop** : le fond clair/sombre, la position de la photo mobile sous la navbar (`top-16`), le badge Font Awesome (`fa-solid fa-signature`, `rounded-[30px]`), le titre animé (`text-[clamp(...)]`) et l'alignement du sous-titre (`text-center lg:text-left`).
+  - **À propos & Parcours** : titres centrés sur mobile (`text-center lg:text-left`) et paragraphes justifiés sur mobile (`text-justify lg:text-left`).
+  - **Grilles tablettes/desktop** : `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3` sur les sections Services, Compétences et Articles récents.
+- **`src/components/ProjectSpotlightDeck.tsx`** : l'accordéon des 5 projets phares (horizontal sur `lg:` desktop, en colonne verticale sur mobile/tablette).
+- **`src/components/ServiceEnvelopes.tsx`** : les 6 enveloppes de réalisations, les filtres de sous-catégories et la visionneuse plein écran zoomable.
+- **`src/pages/OffresPage.tsx`** / **`ServicesPage.tsx`** / **`RealisationsPage.tsx`** : mise en page et filtres des pages dédiées (et `src/components/PageHeader.tsx` pour leur bannière du haut).
+- **`src/index.css`** & **`index.html`** : polices Google Fonts (`.font-graceful` utilise *Cormorant Garamond* italique), variables de couleurs (`--bg-canvas`, `--accent-violet`, `--accent-gold`) et animation du portrait mobile (`@keyframes heroDezoom`).
 
 ---
 

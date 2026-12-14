@@ -91,7 +91,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
             setMobileZoomKey((k) => k + 1);
           }
         }}
-        className="relative overflow-hidden bg-[#f9f8f6] dark:bg-[#09090d] pt-24 pb-12 md:pb-0 transition-colors duration-300"
+        className="relative overflow-hidden bg-[#f9f8f6] dark:bg-[#09090d] pt-24 md:pt-28 lg:pt-24 pb-12 md:pb-0 transition-colors duration-300"
       >
         {/* Mobile Portrait Background positioned cleanly below fixed Navbar */}
         <div
@@ -124,7 +124,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
             {/* Colonne gauche */}
-            <div className="lg:col-span-7 text-center lg:text-left md:self-center md:pb-12 lg:pb-14">
+            <div className="lg:col-span-7 text-center lg:text-left md:self-center md:pb-6 lg:pb-14">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[30px] bg-[#7c3aed]/[0.06] dark:bg-[#9d7bff]/[0.08] border border-[#7c3aed]/20 dark:border-[#9d7bff]/25 text-xs font-semibold tracking-wide text-[#7c3aed] dark:text-[#c4b5fd] mb-4 backdrop-blur-xs">
                 <i
                   aria-hidden="true"
@@ -133,10 +133,10 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                 <span>{t.hero.eyebrow}</span>
               </div>
 
-              <h1 className="font-display font-extrabold tracking-tight leading-[1.12] mb-3.5 text-[25px] min-[380px]:text-[28px] sm:text-4xl lg:text-[46px] text-[#0d0d14] dark:text-white">
+              <h1 className="font-display font-extrabold tracking-tight leading-[1.12] mb-3.5 text-[clamp(1.3rem,6.2vw,1.9rem)] sm:text-4xl lg:text-[46px] text-[#0d0d14] dark:text-white">
                 <span className="block whitespace-nowrap">{t.hero.headlineLead}</span>
                 <span className="flex flex-nowrap items-baseline justify-center lg:justify-start gap-1.5 sm:gap-2.5 leading-[1.15] whitespace-nowrap">
-                  <span className="text-[21px] min-[360px]:text-[23px] min-[400px]:text-[26px] sm:text-4xl lg:text-[46px] shrink-0">
+                  <span className="text-[clamp(1.12rem,5.2vw,1.65rem)] sm:text-4xl lg:text-[46px] shrink-0">
                     {t.hero.headlineConnector}
                   </span>
                   <span className="inline-grid align-baseline overflow-hidden py-0.5 pr-1">
@@ -147,7 +147,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                         animate={{ opacity: 1, y: 0 }}
                         exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
                         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                        className="font-graceful inline-block whitespace-nowrap font-bold tracking-normal text-[25px] min-[360px]:text-[27px] min-[400px]:text-[30px] sm:text-[42px] lg:text-[52px] leading-[1.12] text-[#7c3aed] dark:text-[#d8b4fe]"
+                        className="font-graceful inline-block whitespace-nowrap font-bold tracking-normal text-[clamp(1.34rem,6.3vw,2.05rem)] sm:text-[42px] lg:text-[52px] leading-[1.12] text-[#7c3aed] dark:text-[#d8b4fe]"
                       >
                         {currentAnimatedService}
                         <span className="text-[#c8820a] dark:text-[#f5b042]">.</span>
@@ -157,18 +157,18 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af] text-justify sm:text-center lg:text-left hyphens-auto leading-relaxed max-w-xl mx-auto lg:mx-0 mb-6">
+              <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af] text-center lg:text-left leading-relaxed max-w-xl mx-auto lg:mx-0 mb-6">
                 {t.hero.desc}
               </p>
 
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 mb-7">
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-3.5 mb-7">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onNavigate('/contact');
                   }}
-                  className="btn-brand-gradient inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all cursor-pointer"
+                  className="btn-brand-gradient inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-lg font-semibold text-sm transition-all cursor-pointer"
                 >
                   {t.hero.ctaPrimary}
                   <ArrowRight className="w-4 h-4" />
@@ -179,13 +179,13 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                     e.stopPropagation();
                     onNavigate('/realisations');
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-[#e4e0d8] dark:border-white/18 bg-white/85 dark:bg-white/[0.05] text-[#0d0d14] dark:text-white hover:border-[#7c3aed] dark:hover:border-[#9d7bff] hover:text-[#7c3aed] dark:hover:text-[#c4b5fd] font-medium text-sm transition-all cursor-pointer backdrop-blur-xs"
+                  className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-lg border border-[#e4e0d8] dark:border-white/18 bg-white/85 dark:bg-white/[0.05] text-[#0d0d14] dark:text-white hover:border-[#7c3aed] dark:hover:border-[#9d7bff] hover:text-[#7c3aed] dark:hover:text-[#c4b5fd] font-medium text-sm transition-all cursor-pointer backdrop-blur-xs"
                 >
                   {t.hero.ctaSecondary}
                 </button>
               </div>
 
-              <div className="inline-flex items-center gap-6 sm:gap-8 pt-5 border-t border-[#e4e0d8] dark:border-white/12">
+              <div className="inline-flex items-center gap-4 min-[380px]:gap-6 sm:gap-8 pt-5 border-t border-[#e4e0d8] dark:border-white/12">
                 <div className="flex flex-col">
                   <span className="font-display text-2xl sm:text-[26px] font-extrabold font-mono-nums text-[#0d0d14] dark:text-white leading-none">
                     5
@@ -474,9 +474,13 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
             </p>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {SKILL_GROUPS.map((group, gIdx) => (
-              <ScrollReveal key={group.title} delay={gIdx * 0.08}>
+              <ScrollReveal
+                key={group.title}
+                delay={gIdx * 0.08}
+                className={gIdx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''}
+              >
                 <div className="h-full rounded-2xl border border-[#e4e0d8] dark:border-[#262636] bg-white dark:bg-[#15151f] p-6 sm:p-7 shadow-sm hover:-translate-y-1.5 hover:border-[#7c3aed]/50 dark:hover:border-[#9d7bff]/50 transition-all duration-300">
                   <div className="flex items-center gap-3 mb-5 pb-4 border-b border-[#e4e0d8] dark:border-[#262636]">
                     <div className="w-11 h-11 rounded-xl bg-[#7c3aed]/10 dark:bg-[#9d7bff]/14 text-[#7c3aed] dark:text-[#9d7bff] flex items-center justify-center shrink-0">
@@ -568,9 +572,13 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
             </p>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {recentArticles.map((art, aIdx) => (
-              <ScrollReveal key={art.id} delay={aIdx * 0.08}>
+              <ScrollReveal
+                key={art.id}
+                delay={aIdx * 0.08}
+                className={aIdx === 2 && recentArticles.length === 3 ? 'sm:col-span-2 lg:col-span-1' : ''}
+              >
                 <article className="h-full group rounded-2xl border border-[#e4e0d8] dark:border-[#262636] bg-white dark:bg-[#15151f] overflow-hidden flex flex-col shadow-sm hover:-translate-y-1.5 hover:border-[#7c3aed]/50 dark:hover:border-[#9d7bff]/50 transition-all duration-300">
                   <button
                     type="button"
@@ -636,7 +644,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             {/* Colonne gauche */}
-            <ScrollReveal className="lg:col-span-5">
+            <ScrollReveal className="lg:col-span-5 text-center lg:text-left">
               <span className="inline-block px-3.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-[1.4px] bg-[#7c3aed]/10 dark:bg-[#9d7bff]/12 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#c4b5fd] mb-4">
                 {t.timeline.badge}
               </span>
@@ -646,7 +654,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                 <span className="text-[#7c3aed] dark:text-[#9d7bff]">{t.timeline.titleAccent}</span>
               </h2>
 
-              <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af] leading-relaxed mb-7">
+              <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af] text-justify lg:text-left hyphens-auto leading-relaxed mb-7">
                 {t.timeline.subtitle}
               </p>
 
@@ -683,7 +691,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
               </div>
 
               {/* Boutons CTA */}
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
                 <button
                   type="button"
                   onClick={() => onNavigate('/contact')}
@@ -760,7 +768,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                     </button>
 
                     {isOpen && (
-                      <div className="px-5 sm:px-6 pb-6 pt-0 pl-[76px] sm:pl-[84px]">
+                      <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-0 sm:pl-[84px]">
                         <p className="sm:hidden text-xs font-mono-nums font-semibold text-[#c8820a] dark:text-[#f5b042] mb-1.5">
                           {item.period}
                         </p>

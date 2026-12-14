@@ -55,11 +55,12 @@ Voici le contenu complet de ton fichier `vercel.json` et le rôle exact de chaqu
 ## 3. Le rôle de chaque fichier à la racine (et quoi modifier)
 
 ### 🟢 Zone A : Les fichiers pour personnaliser ton site
-- **`index.html`** : la coquille HTML de départ. C'est ici que tu changes le `<title>` de l'onglet navigateur, la description SEO (`<meta name="description">`), l'icône favicon ou les polices Google Fonts.
-- **`src/data/defaultData.ts`** : ton numéro WhatsApp, ton e-mail, tes textes de présentation, ton parcours, tes compétences et les données par défaut si la base Firestore est vide.
-- **`src/index.css`** : tes couleurs globales (noir, blanc, violet, or), tes polices et tes animations CSS (marquee, zoom mobile).
-- **`src/pages/*` et `src/components/*`** : chaque section visuelle du site (Navbar, Footer, Hero, Enveloppes, Admin…).
-- **`public/`** : dossier copié tel quel à la racine du site final (utile pour tes images `/assets/...`, un `favicon.ico`, un `robots.txt` ou ton CV en PDF `/cv-carlos-kouye.pdf`).
+- **`index.html`** : la coquille HTML de départ. C'est ici que tu changes le `<title>`, la description SEO (`<meta name="description">`), les favicons ou les polices Google Fonts (*Space Grotesk*, *Inter*, *Cormorant Garamond*).
+- **`src/data/translations.ts`** : **tous les textes du site en français et en anglais** (badge du Hero, titre animé, phrases défilantes, section À propos, titres des pages, footer).
+- **`src/data/defaultData.ts`** : ton numéro WhatsApp, ton e-mail, ton parcours, tes compétences, tes sous-catégories Design IA et les données de démarrage si la base est vide.
+- **`src/index.css`** & **`src/main.tsx`** : tes couleurs globales (noir, blanc, violet, or), la police élégante `.font-graceful`, les animations (`heroDezoom`) et l'import global Font Awesome.
+- **`src/pages/*` et `src/components/*`** : la disposition responsive (`sm:`, `md:`, `lg:`, `clamp()`) de chaque section (Navbar, Hero, Enveloppes, `ProjectSpotlightDeck`, `PageHeader`, Footer, Admin…).
+- **`public/`** : dossier copié tel quel à la racine du site final (utile pour tes images `/assets/...`, les favicons `/favicon-*.png` ou ton CV en PDF).
 
 ### 🟡 Zone B : Les fichiers de construction et configuration
 - **`package.json`** : la « carte d'identité » du projet. Il liste les outils installés (`react`, `firebase`, `lucide-react`, `tailwindcss`, `vite`...) et les commandes (`npm run dev`, `npm run build`, `npm run lint`). Tu ne le modifies à la main que si tu ajoutes/retires une bibliothèque via `npm install ...`.

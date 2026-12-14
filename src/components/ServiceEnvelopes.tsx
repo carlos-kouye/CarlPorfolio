@@ -745,7 +745,7 @@ export function ServiceEnvelopes({
                             )
                           }
                           aria-label="Image précédente"
-                          className="fixed left-4 sm:left-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-[#7c3aed] text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
+                          className="fixed left-2 sm:left-8 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/12 hover:bg-[#7c3aed] text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
                         >
                           <ChevronLeft className="w-5 h-5" />
                         </button>
@@ -759,7 +759,7 @@ export function ServiceEnvelopes({
                             )
                           }
                           aria-label="Image suivante"
-                          className="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-[#7c3aed] text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
+                          className="fixed right-2 sm:right-8 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/12 hover:bg-[#7c3aed] text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
                         >
                           <ChevronRight className="w-5 h-5" />
                         </button>
@@ -773,7 +773,7 @@ export function ServiceEnvelopes({
                     className="max-w-5xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-3"
                   >
                     {photos.length > 1 ? (
-                      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                      <div className="flex items-center gap-2 max-w-full overflow-x-auto pb-1">
                         {photos.map((url, pIdx) => (
                           <button
                             key={`${url}-${pIdx}`}
