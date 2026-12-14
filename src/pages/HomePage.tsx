@@ -157,7 +157,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af] leading-relaxed max-w-xl mx-auto lg:mx-0 mb-6">
+              <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af] text-justify sm:text-center lg:text-left hyphens-auto leading-relaxed max-w-xl mx-auto lg:mx-0 mb-6">
                 {t.hero.desc}
               </p>
 
@@ -334,17 +334,17 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
               </div>
             </ScrollReveal>
 
-            <ScrollReveal delay={0.08} className="lg:col-span-7">
-              <span className="inline-block px-3.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-[1.4px] bg-[#7c3aed]/10 dark:bg-[#9d7bff]/12 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#c4b5fd] mb-4">
+            <ScrollReveal delay={0.08} className="lg:col-span-7 text-center lg:text-left">
+              <span className="inline-block px-3.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-[1.4px] bg-[#7c3aed]/10 dark:bg-[#9d7bff]/12 border border-[#7c3aed]/25 dark:border-[#9d7bff]/30 text-[#7c3aed] dark:text-[#c4b5fd] mb-3.5">
                 {t.about.badge}
               </span>
 
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0d0d14] dark:text-[#f8fafc] mb-5">
+              <h2 className="font-display text-[22px] min-[390px]:text-2xl sm:text-3xl lg:text-[34px] font-bold leading-snug text-[#0d0d14] dark:text-[#f8fafc] mb-4">
                 {t.about.titleStart}{' '}
                 <span className="text-[#7c3aed] dark:text-[#9d7bff]">{t.about.titleAccent}</span>
               </h2>
 
-              <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af] leading-relaxed mb-4">
+              <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af] text-justify lg:text-left hyphens-auto leading-relaxed mb-3">
                 {t.about.p1Start}{' '}
                 <strong className="text-[#0d0d14] dark:text-[#f8fafc] font-semibold">
                   {OWNER_PROFILE.name}
@@ -352,7 +352,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
                 {t.about.p1Body}
               </p>
 
-              <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af] leading-relaxed mb-8">
+              <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af] text-justify lg:text-left hyphens-auto leading-relaxed mb-6">
                 {t.about.p2}
               </p>
 

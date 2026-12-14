@@ -38,7 +38,7 @@ export const UI_COPY = {
     about: {
       badge: 'À propos',
       titleStart: 'Je construis des outils digitaux',
-      titleAccent: 'qui convertissent vraiment',
+      titleAccent: 'qui convertissent',
       p1Start: 'Je suis',
       p1Body:
         ", alias Le Pionnier Digital — développeur web, créateur de tunnels de vente et designer graphique & IA. J'aide les entreprises, formateurs et coachs à structurer et développer leur activité grâce à des sites web sur mesure, des pages de vente basées sur l'analyse de vos besoins et des visuels percutants.",
