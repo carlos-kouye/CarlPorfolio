@@ -91,7 +91,7 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
             setMobileZoomKey((k) => k + 1);
           }
         }}
-        className="relative overflow-hidden bg-[#f9f8f6] dark:bg-[#09090d] pt-24 md:pt-28 lg:pt-24 pb-12 md:pb-0 transition-colors duration-300"
+        className="relative overflow-hidden bg-[#f9f8f6] dark:bg-[#09090d] min-h-[100svh] md:min-h-0 flex flex-col md:block pt-20 pb-7 sm:pt-24 sm:pb-9 md:pt-28 lg:pt-24 md:pb-0 transition-colors duration-300"
       >
         {/* Mobile Portrait Background positioned cleanly below fixed Navbar */}
         <div
@@ -121,71 +121,73 @@ export function HomePage({ services, projects, articles, onNavigate }: HomePageP
           <div className="animate-spin-slow absolute bottom-[22%] right-[6%] w-9 h-9 rounded border border-[#f5b042]/25 rotate-12" />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex flex-col md:block">
+          <div className="flex flex-col md:grid md:grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 md:items-end flex-1 md:flex-initial">
             {/* Colonne gauche */}
-            <div className="lg:col-span-7 text-center lg:text-left md:self-center md:pb-6 lg:pb-14">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[30px] bg-[#7c3aed]/[0.06] dark:bg-[#9d7bff]/[0.08] border border-[#7c3aed]/20 dark:border-[#9d7bff]/25 text-xs font-semibold tracking-wide text-[#7c3aed] dark:text-[#c4b5fd] mb-4 backdrop-blur-xs">
-                <i
-                  aria-hidden="true"
-                  className="fa-solid fa-signature text-[#c8820a] dark:text-[#f5b042] text-sm"
-                />
-                <span>{t.hero.eyebrow}</span>
+            <div className="lg:col-span-7 text-center lg:text-left flex-1 md:flex-initial flex flex-col justify-between md:block md:self-center md:pb-6 lg:pb-14">
+              <div className="my-auto md:my-0 py-4 md:py-0 md:mb-7">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[30px] bg-[#7c3aed]/[0.06] dark:bg-[#9d7bff]/[0.08] border border-[#7c3aed]/20 dark:border-[#9d7bff]/25 text-xs font-semibold tracking-wide text-[#7c3aed] dark:text-[#c4b5fd] mb-4 backdrop-blur-xs">
+                  <i
+                    aria-hidden="true"
+                    className="fa-solid fa-signature text-[#c8820a] dark:text-[#f5b042] text-sm"
+                  />
+                  <span>{t.hero.eyebrow}</span>
+                </div>
+
+                <h1 className="font-display font-extrabold tracking-tight leading-[1.12] mb-3.5 text-[clamp(1.3rem,6.2vw,1.9rem)] sm:text-4xl lg:text-[46px] text-[#0d0d14] dark:text-white">
+                  <span className="block whitespace-nowrap">{t.hero.headlineLead}</span>
+                  <span className="flex flex-nowrap items-baseline justify-center lg:justify-start gap-1.5 sm:gap-2.5 leading-[1.15] whitespace-nowrap">
+                    <span className="text-[clamp(1.12rem,5.2vw,1.65rem)] sm:text-4xl lg:text-[46px] shrink-0">
+                      {t.hero.headlineConnector}
+                    </span>
+                    <span className="inline-grid align-baseline overflow-hidden py-0.5 pr-1">
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.span
+                          key={currentAnimatedService}
+                          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                          className="font-graceful inline-block whitespace-nowrap font-bold tracking-normal text-[clamp(1.34rem,6.3vw,2.05rem)] sm:text-[42px] lg:text-[52px] leading-[1.12] text-[#7c3aed] dark:text-[#d8b4fe]"
+                        >
+                          {currentAnimatedService}
+                          <span className="text-[#c8820a] dark:text-[#f5b042]">.</span>
+                        </motion.span>
+                      </AnimatePresence>
+                    </span>
+                  </span>
+                </h1>
+
+                <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af] text-center lg:text-left leading-relaxed max-w-xl mx-auto lg:mx-0 mb-6">
+                  {t.hero.desc}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-3.5">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onNavigate('/contact');
+                    }}
+                    className="btn-brand-gradient inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-lg font-semibold text-sm transition-all cursor-pointer"
+                  >
+                    {t.hero.ctaPrimary}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onNavigate('/realisations');
+                    }}
+                    className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-lg border border-[#e4e0d8] dark:border-white/18 bg-white/85 dark:bg-white/[0.05] text-[#0d0d14] dark:text-white hover:border-[#7c3aed] dark:hover:border-[#9d7bff] hover:text-[#7c3aed] dark:hover:text-[#c4b5fd] font-medium text-sm transition-all cursor-pointer backdrop-blur-xs"
+                  >
+                    {t.hero.ctaSecondary}
+                  </button>
+                </div>
               </div>
 
-              <h1 className="font-display font-extrabold tracking-tight leading-[1.12] mb-3.5 text-[clamp(1.3rem,6.2vw,1.9rem)] sm:text-4xl lg:text-[46px] text-[#0d0d14] dark:text-white">
-                <span className="block whitespace-nowrap">{t.hero.headlineLead}</span>
-                <span className="flex flex-nowrap items-baseline justify-center lg:justify-start gap-1.5 sm:gap-2.5 leading-[1.15] whitespace-nowrap">
-                  <span className="text-[clamp(1.12rem,5.2vw,1.65rem)] sm:text-4xl lg:text-[46px] shrink-0">
-                    {t.hero.headlineConnector}
-                  </span>
-                  <span className="inline-grid align-baseline overflow-hidden py-0.5 pr-1">
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.span
-                        key={currentAnimatedService}
-                        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
-                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                        className="font-graceful inline-block whitespace-nowrap font-bold tracking-normal text-[clamp(1.34rem,6.3vw,2.05rem)] sm:text-[42px] lg:text-[52px] leading-[1.12] text-[#7c3aed] dark:text-[#d8b4fe]"
-                      >
-                        {currentAnimatedService}
-                        <span className="text-[#c8820a] dark:text-[#f5b042]">.</span>
-                      </motion.span>
-                    </AnimatePresence>
-                  </span>
-                </span>
-              </h1>
-
-              <p className="text-sm sm:text-base text-[#525866] dark:text-[#9ca3af] text-center lg:text-left leading-relaxed max-w-xl mx-auto lg:mx-0 mb-6">
-                {t.hero.desc}
-              </p>
-
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-3.5 mb-7">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onNavigate('/contact');
-                  }}
-                  className="btn-brand-gradient inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-lg font-semibold text-sm transition-all cursor-pointer"
-                >
-                  {t.hero.ctaPrimary}
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onNavigate('/realisations');
-                  }}
-                  className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-lg border border-[#e4e0d8] dark:border-white/18 bg-white/85 dark:bg-white/[0.05] text-[#0d0d14] dark:text-white hover:border-[#7c3aed] dark:hover:border-[#9d7bff] hover:text-[#7c3aed] dark:hover:text-[#c4b5fd] font-medium text-sm transition-all cursor-pointer backdrop-blur-xs"
-                >
-                  {t.hero.ctaSecondary}
-                </button>
-              </div>
-
-              <div className="inline-flex items-center gap-4 min-[380px]:gap-6 sm:gap-8 pt-5 border-t border-[#e4e0d8] dark:border-white/12">
+              <div className="mt-auto md:mt-0 self-center lg:self-start inline-flex items-center gap-4 min-[380px]:gap-6 sm:gap-8 pt-5 border-t border-[#e4e0d8] dark:border-white/12">
                 <div className="flex flex-col">
                   <span className="font-display text-2xl sm:text-[26px] font-extrabold font-mono-nums text-[#0d0d14] dark:text-white leading-none">
                     5
