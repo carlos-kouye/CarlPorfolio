@@ -5,8 +5,8 @@ interface SignatureLoaderProps {
   onComplete: () => void;
 }
 
-const ANIM_DURATION_S = 5.0;
-const TOTAL_DURATION_MS = 5350;
+const ANIM_DURATION_S = 3.85;
+const TOTAL_DURATION_MS = 4350;
 
 const KEY_TIMES = [
   0,
@@ -16,18 +16,18 @@ const KEY_TIMES = [
   0.26,
   0.29,
   0.315,
-  0.35,
-  0.406,
-  0.462,
-  0.518,
-  0.574,
-  0.63,
-  0.686,
-  0.742,
-  0.798,
-  0.854,
-  0.91,
-  0.955,
+  0.34,
+  0.39,
+  0.44,
+  0.49,
+  0.54,
+  0.59,
+  0.64,
+  0.69,
+  0.74,
+  0.79,
+  0.84,
+  0.92,
   1,
 ];
 
@@ -180,8 +180,8 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
     <motion.div
       key="signature-loader"
       initial={{ y: 0, opacity: 1 }}
-      exit={{ y: '-100%', opacity: 1 }}
-      transition={{ duration: 0.72, ease: [0.76, 0, 0.24, 1] }}
+      exit={{ y: '-24%', opacity: 0 }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050508] text-white overflow-hidden select-none"
       aria-label="Chargement de Carlos Kouye — Le Pionnier Digital"
       role="status"
@@ -248,7 +248,7 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
                 }}
                 transition={{
                   duration: ANIM_DURATION_S,
-                  times: [0, 0.91, 0.95, 0.985],
+                  times: [0, 0.84, 0.89, 0.94],
                   ease: 'easeOut',
                 }}
                 className="pointer-events-none absolute top-[72%] -ml-3 -mt-3 w-6 h-6 rounded-full border border-[#f5b042]/80"
@@ -276,7 +276,7 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
             }
             transition={{
               duration: prefersReducedMotion ? 0.25 : ANIM_DURATION_S,
-              times: prefersReducedMotion ? undefined : [0, 0.35, 0.91],
+              times: prefersReducedMotion ? undefined : [0, 0.34, 0.84],
               ease: 'linear',
             }}
             className="relative inline-block px-1"
@@ -303,12 +303,12 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
             transition={{
               scaleX: {
                 duration: prefersReducedMotion ? 0.15 : ANIM_DURATION_S,
-                times: prefersReducedMotion ? undefined : [0, 0.35, 0.91],
+                times: prefersReducedMotion ? undefined : [0, 0.34, 0.84],
                 ease: 'linear',
               },
               opacity: {
                 duration: prefersReducedMotion ? 0.15 : ANIM_DURATION_S,
-                times: prefersReducedMotion ? undefined : [0, 0.349, 0.36],
+                times: prefersReducedMotion ? undefined : [0, 0.339, 0.35],
               },
             }}
             style={{ transformOrigin: 'left center' }}
@@ -346,7 +346,7 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
                 }}
                 transition={{
                   duration: ANIM_DURATION_S,
-                  times: [0, 0.345, 0.36, 0.91, 0.935],
+                  times: [0, 0.335, 0.35, 0.84, 0.87],
                   ease: 'linear',
                 }}
                 className="pointer-events-none absolute -left-[2.5px] -top-[2.5px] w-[5px] h-[5px] bg-[#f5b042] shadow-[0_0_10px_2px_rgba(245,176,66,0.9)]"
@@ -444,8 +444,8 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
-            duration: 0.4,
-            delay: prefersReducedMotion ? 0.1 : 4.4,
+            duration: 0.35,
+            delay: prefersReducedMotion ? 0.1 : 3.1,
             ease: [0.22, 1, 0.36, 1],
           }}
           className="font-mono-nums text-[11px] sm:text-xs font-medium uppercase tracking-[0.28em] text-[#9ca3af] mt-4"

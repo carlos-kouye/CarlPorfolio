@@ -384,7 +384,7 @@ export function ServiceEnvelopes({
               </div>
 
               {/* Quick Envelope Tabs */}
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
                 {services.map((svc) => {
                   const selected = svc.slug === activeService.slug;
                   return (
@@ -392,7 +392,8 @@ export function ServiceEnvelopes({
                       key={svc.id}
                       type="button"
                       onClick={() => onSelectEnvelope(svc.slug)}
-                      className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                      title={svc.title}
+                      className={`px-2 sm:px-3.5 py-2 rounded-lg text-[10.5px] min-[390px]:text-[11px] sm:text-xs font-semibold transition-all cursor-pointer truncate sm:whitespace-nowrap ${
                         selected
                           ? 'btn-brand-gradient shadow-sm'
                           : 'bg-[#f1efe9] dark:bg-[#0d0d14] text-[#525866] dark:text-[#9ca3af] hover:text-[#0d0d14] dark:hover:text-[#f8fafc]'
@@ -408,11 +409,11 @@ export function ServiceEnvelopes({
             {/* Clean Editorial Sub-Category Tabs (Zero AI icons / boxes) */}
             {subCategories.length > 0 && (
               <div className="pt-4 border-b border-[#e4e0d8]/70 dark:border-[#262636]/70">
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-3">
+                <div className="grid grid-cols-3 gap-1.5 pb-3 sm:flex sm:flex-wrap sm:items-center">
                   <button
                     type="button"
                     onClick={() => setActiveSubCategory('all')}
-                    className={`relative px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    className={`relative px-2 sm:px-3.5 py-1.5 rounded-lg text-[10.5px] min-[390px]:text-[11px] sm:text-xs font-semibold truncate sm:whitespace-nowrap sm:shrink-0 transition-colors cursor-pointer ${
                       activeSubCategory === 'all'
                         ? 'text-white dark:text-[#09090d]'
                         : 'text-[#525866] dark:text-[#9ca3af] hover:text-[#0d0d14] dark:hover:text-[#f8fafc]'
@@ -441,7 +442,8 @@ export function ServiceEnvelopes({
                         key={sub}
                         type="button"
                         onClick={() => setActiveSubCategory(active ? 'all' : sub)}
-                        className={`relative px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                        title={`${sub} (${subCount})`}
+                        className={`relative px-2 sm:px-3.5 py-1.5 rounded-lg text-[10.5px] min-[390px]:text-[11px] sm:text-xs font-semibold truncate sm:whitespace-nowrap sm:shrink-0 transition-colors cursor-pointer ${
                           active
                             ? 'text-white dark:text-[#09090d]'
                             : 'text-[#525866] dark:text-[#9ca3af] hover:text-[#0d0d14] dark:hover:text-[#f8fafc]'

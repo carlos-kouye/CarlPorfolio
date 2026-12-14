@@ -37,12 +37,13 @@ export function ServicesPage({ services, onNavigate }: ServicesPageProps) {
 
       {/* Category Filter Buttons (Single aligned row at bottom of initial viewport) */}
       <section className="border-b border-[#e4e0d8]/70 dark:border-[#262636]/70 bg-[#f9f8f6] dark:bg-[#09090d]">
-        <div className="max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-start lg:justify-center gap-2 overflow-x-auto lg:overflow-visible pb-0.5">
+        <div className="max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+          <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-2 lg:flex-nowrap">
             <button
               type="button"
               onClick={() => setSelectedSlug('all')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              title={`${lang === 'en' ? 'All services' : 'Tous'} (${services.length})`}
+              className={`px-2 sm:px-3.5 py-2 rounded-xl text-[10.5px] min-[390px]:text-[11px] sm:text-xs font-semibold truncate sm:whitespace-nowrap sm:shrink-0 transition-all cursor-pointer ${
                 selectedSlug === 'all'
                   ? 'btn-brand-gradient shadow-md'
                   : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
@@ -57,7 +58,8 @@ export function ServicesPage({ services, onNavigate }: ServicesPageProps) {
                   key={svc.id}
                   type="button"
                   onClick={() => setSelectedSlug(svc.slug)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  title={svc.title}
+                  className={`px-2 sm:px-3.5 py-2 rounded-xl text-[10.5px] min-[390px]:text-[11px] sm:text-xs font-semibold truncate sm:whitespace-nowrap sm:shrink-0 transition-all cursor-pointer ${
                     active
                       ? 'btn-brand-gradient shadow-md'
                       : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'

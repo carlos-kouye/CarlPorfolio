@@ -213,7 +213,7 @@ Dans Tailwind CSS, les préfixes contrôlent chaque taille d'écran :
   - **Grilles tablettes/desktop** : `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3` sur les sections Services, Compétences et Articles récents.
 - **`src/components/ProjectSpotlightDeck.tsx`** : l'accordéon des 5 projets phares (horizontal sur `lg:` desktop, en colonne verticale sur mobile/tablette).
 - **`src/components/ServiceEnvelopes.tsx`** : les 6 enveloppes de réalisations, les filtres de sous-catégories et la visionneuse plein écran zoomable.
-- **`src/pages/OffresPage.tsx`** / **`ServicesPage.tsx`** / **`RealisationsPage.tsx`** : mise en page et filtres des pages dédiées (et `src/components/PageHeader.tsx` pour leur bannière du haut).
+- **`src/pages/OffresPage.tsx`** / **`ServicesPage.tsx`** / **`RealisationsPage.tsx`** / **`BlogPage.tsx`** : mise en page et filtres (`grid-cols-3` sur mobile pour afficher 3 boutons par ligne sans scroll horizontal, puis en ligne centrée sur tablette/desktop) et `src/components/PageHeader.tsx` pour leur bannière du haut.
 - **`src/index.css`** & **`index.html`** : polices Google Fonts (`.font-graceful` utilise *Cormorant Garamond* italique), variables de couleurs (`--bg-canvas`, `--accent-violet`, `--accent-gold`) et animation du portrait mobile (`@keyframes heroDezoom`).
 
 ---
@@ -318,7 +318,7 @@ Par sécurité, Firebase bloque la connexion Google sur les domaines inconnus (`
 
 ## 11. L'animation de chargement 3D (`SignatureLoader.tsx`) expliquée pas à pas
 
-À l'ouverture du portfolio, une **scène d'intro sur fond noir pur** (`#050508`) s'affiche en **une seule passe fluide** pendant environ **5,35 secondes** (`src/components/SignatureLoader.tsx`), pendant que tes données Firestore/Supabase se chargent **en arrière-plan** (`src/App.tsx`).
+À l'ouverture du portfolio, une **scène d'intro sur fond noir pur** (`#050508`) s'affiche en **une seule passe fluide** pendant environ **4,35 secondes** (`src/components/SignatureLoader.tsx`), pendant que tes données Firestore/Supabase se chargent **en arrière-plan** (`src/App.tsx`).
 
 ### Comment fonctionne l'animation (chute, rebond, écriture pixelisée & ouverture) ?
 1. **Chute du stylo 3D fin depuis le haut de l'écran + 3 rebonds :**
@@ -326,14 +326,14 @@ Par sécurité, Firebase bloque la connexion Google sur les domaines inconnus (`
    - Toute la trajectoire est figée dans `useMemo` + `React.memo` pour ne **jamais se rejouer deux fois**.
 2. **Typographie technologique pixelisée à grains dégradés (`Pixelify Sans`) :**
    - Le texte *« Le Pionnier Digital. »* utilise la police **`.font-pixel`** (`Pixelify Sans`, importée dans `index.html`) avec un dégradé **blanc → violet → or** découpé par une micro-trame de **grains de pixels de 3px** (`radial-gradient(#050508 1px, transparent 1px)`).
-   - Le stylo avance en **une seule passe** de gauche à droite en synchronisation 1:1 avec `clipPath` et une fine ligne lumineuse sous le texte.
-3. **Disparition vers le haut pour révéler le site :**
-   - Une fois la signature terminée, tout l'écran noir glisse vers le haut (`exit={{ y: '-100%' }}`) pour dévoiler la page d'accueil juste en dessous.
+   - Le stylo écrit rapidement en **une seule passe** (`~1,9 s`), puis laisse ~1 seconde de pause nette sur la signature achevée.
+3. **Disparition discrète vers le haut pour révéler le site :**
+   - Une fois la signature terminée, l'écran s'élève légèrement vers le haut en fondu discret (`exit={{ y: '-24%', opacity: 0 }}`) pour dévoiler la page d'accueil sans coupure brutale.
    - **Accès direct `/admin`** : l'intro est automatiquement sautée sur l'administration, et le bouton discret **« Passer »** permet d'entrer tout de suite.
 
 ### Comment personnaliser l'animation ?
 Dans `src/components/SignatureLoader.tsx` :
-- **Durée totale avant l'ouverture vers le haut :** lignes 8–9 (`ANIM_DURATION_S = 5.0` et `TOTAL_DURATION_MS = 5350`).
+- **Durée totale avant l'ouverture :** lignes 8–9 (`ANIM_DURATION_S = 3.85` et `TOTAL_DURATION_MS = 4350`).
 - **Texte signé :** lignes 214 (`Le Pionnier Digital.`) et 348 (`Carlos Kouye`).
 
 ---

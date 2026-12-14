@@ -28,8 +28,8 @@ export function PageHeader({
     <section
       className={`relative overflow-hidden border-b border-[#e4e0d8] dark:border-[#262636] bg-[#f1efe9]/70 dark:bg-[#0d0d14] flex flex-col justify-center text-center ${
         withFilters
-          ? 'min-h-[36svh] sm:min-h-[40svh] lg:min-h-[46svh] pt-24 pb-10 sm:pt-28 sm:pb-12'
-          : 'min-h-[38svh] sm:min-h-[44svh] pt-24 pb-10 sm:pt-28 sm:pb-12'
+          ? 'min-h-[30svh] sm:min-h-[40svh] lg:min-h-[46svh] pt-20 pb-7 sm:pt-26 sm:pb-11'
+          : 'min-h-[36svh] sm:min-h-[44svh] pt-22 pb-8 sm:pt-28 sm:pb-12'
       }`}
     >
       {/* Ambient Electric Violet + subtle Gold glow */}
