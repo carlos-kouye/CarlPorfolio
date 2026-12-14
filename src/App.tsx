@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
 import {
   DEFAULT_ARTICLES,
   DEFAULT_OFFERS,
@@ -12,6 +13,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { FloatingActions } from './components/FloatingActions';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
+import { SignatureLoader } from './components/SignatureLoader';
 import {
   fetchPublicArticles,
   fetchPublicOffers,
@@ -40,6 +42,14 @@ function PortfolioShell() {
   const [projects, setProjects] = useState<ProjectItem[]>(DEFAULT_PROJECTS);
   const [articles, setArticles] = useState<ArticleItem[]>(DEFAULT_ARTICLES);
   const [offers, setOffers] = useState<OfferItem[]>(DEFAULT_OFFERS);
+  const [showIntro, setShowIntro] = useState<boolean>(() => {
+    const path = window.location.pathname || '/';
+    return path !== '/admin' && !path.startsWith('/admin/');
+  });
+
+  const handleIntroComplete = useCallback(() => {
+    setShowIntro(false);
+  }, []);
 
   const loadPublicCatalog = useCallback(async () => {
     try {
@@ -286,6 +296,9 @@ function PortfolioShell() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f9f8f6] dark:bg-[#09090d] text-[#0d0d14] dark:text-[#f8fafc]">
+      <AnimatePresence>
+        {showIntro && !isAdminRoute && <SignatureLoader onComplete={handleIntroComplete} />}
+      </AnimatePresence>
       {!isAdminRoute && <Navbar currentPath={pathname} onNavigate={navigate} />}
       <main className="flex-1">{renderPage()}</main>
       {!isAdminRoute && (
