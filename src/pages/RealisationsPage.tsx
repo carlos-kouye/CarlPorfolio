@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ExternalLink, Search, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { getUiCopy } from '../data/translations';
@@ -28,6 +28,7 @@ export function RealisationsPage({
   const [activeSlug, setActiveSlug] = useState<string | null>(initialServiceSlug);
   const [filterService, setFilterService] = useState<string>(initialServiceSlug || 'all');
   const [searchQuery, setSearchQuery] = useState('');
+  const resultsRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setActiveSlug(initialServiceSlug);
@@ -44,6 +45,14 @@ export function RealisationsPage({
     } else {
       window.history.replaceState({}, '', '/realisations');
     }
+  };
+
+  const handleTopFilterClick = (slug: string | null) => {
+    handleSelectEnvelope(slug);
+    if (!slug) {
+      setFilterService('all');
+    }
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const filteredProjects = useMemo(() => {
@@ -76,20 +85,14 @@ export function RealisationsPage({
         breadcrumbLabel={t.pages.realisations.breadcrumb}
         onNavigate={onNavigate}
         withFilters
-      />
-
-      {/* Category Filter Buttons (Single aligned row at bottom of initial viewport) */}
-      <section className="border-b border-[#e4e0d8]/70 dark:border-[#262636]/70 bg-[#f9f8f6] dark:bg-[#09090d]">
-        <div className="max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+      >
+        <div className="max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5">
           <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-2 lg:flex-nowrap">
             <button
               type="button"
-              onClick={() => {
-                handleSelectEnvelope(null);
-                setFilterService('all');
-              }}
+              onClick={() => handleTopFilterClick(null)}
               title={`${t.pages.realisations.allCategory} (${projects.length})`}
-              className={`px-2 sm:px-3 xl:px-3.5 py-2 rounded-xl text-[10.5px] min-[390px]:text-[11px] xl:text-xs font-semibold truncate sm:whitespace-nowrap sm:shrink-0 transition-all cursor-pointer ${
+              className={`px-2 sm:px-3 xl:px-3.5 py-2.5 rounded-xl text-[10.5px] min-[390px]:text-[11px] xl:text-xs font-semibold truncate sm:whitespace-nowrap sm:shrink-0 transition-all cursor-pointer ${
                 filterService === 'all' && !activeSlug
                   ? 'btn-brand-gradient shadow-md'
                   : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
@@ -104,9 +107,9 @@ export function RealisationsPage({
                 <button
                   key={svc.id}
                   type="button"
-                  onClick={() => handleSelectEnvelope(svc.slug)}
+                  onClick={() => handleTopFilterClick(svc.slug)}
                   title={`${svc.title} (${count})`}
-                  className={`px-2 sm:px-3 xl:px-3.5 py-2 rounded-xl text-[10.5px] min-[390px]:text-[11px] xl:text-xs font-semibold truncate sm:whitespace-nowrap sm:shrink-0 transition-all cursor-pointer ${
+                  className={`px-2 sm:px-3 xl:px-3.5 py-2.5 rounded-xl text-[10.5px] min-[390px]:text-[11px] xl:text-xs font-semibold truncate sm:whitespace-nowrap sm:shrink-0 transition-all cursor-pointer ${
                     active
                       ? 'btn-brand-gradient shadow-md'
                       : 'border border-[#e0dbcf] dark:border-[#2a2a4a] bg-white dark:bg-[#181832] text-[#566070] dark:text-[#9aa7bd] hover:text-[#141a26] dark:hover:text-[#f1f5f9]'
@@ -118,10 +121,10 @@ export function RealisationsPage({
             })}
           </div>
         </div>
-      </section>
+      </PageHeader>
 
       {/* 1. Compact Square Service Envelopes */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16">
+      <section ref={resultsRef} className="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
         <p className="text-center text-xs font-mono-nums text-[#566070] dark:text-[#9aa7bd] mb-6">
           <span className="font-semibold text-[#b5780c] dark:text-[#f5b042]">{services.length}</span>{' '}
           {t.pages.realisations.envelopesCount} ·{' '}

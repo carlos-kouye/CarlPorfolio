@@ -1,12 +1,12 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 
 interface SignatureLoaderProps {
   onComplete: () => void;
 }
 
-const ANIM_DURATION_S = 3.85;
-const TOTAL_DURATION_MS = 4350;
+const ANIM_DURATION_S = 3.35;
+const TOTAL_DURATION_MS = 3800;
 
 const KEY_TIMES = [
   0,
@@ -106,7 +106,13 @@ const SHADOW_SCALE_X = [
 ];
 
 function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useMemo(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    [],
+  );
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
@@ -167,7 +173,7 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
   }, []);
 
   useEffect(() => {
-    const durationMs = prefersReducedMotion ? 750 : TOTAL_DURATION_MS;
+    const durationMs = prefersReducedMotion ? 700 : TOTAL_DURATION_MS;
     const timer = window.setTimeout(() => {
       onCompleteRef.current();
     }, durationMs);
@@ -180,8 +186,8 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
     <motion.div
       key="signature-loader"
       initial={{ y: 0, opacity: 1 }}
-      exit={{ y: '-24%', opacity: 0 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      exit={{ y: '-22%', opacity: 0 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050508] text-white overflow-hidden select-none"
       aria-label="Chargement de Carlos Kouye — Le Pionnier Digital"
       role="status"
@@ -444,8 +450,8 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
-            duration: 0.35,
-            delay: prefersReducedMotion ? 0.1 : 3.1,
+            duration: 0.32,
+            delay: prefersReducedMotion ? 0.1 : 2.75,
             ease: [0.22, 1, 0.36, 1],
           }}
           className="font-mono-nums text-[11px] sm:text-xs font-medium uppercase tracking-[0.28em] text-[#9ca3af] mt-4"
