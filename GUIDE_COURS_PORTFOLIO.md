@@ -318,7 +318,7 @@ Par sécurité, Firebase bloque la connexion Google sur les domaines inconnus (`
 
 ## 11. L'animation de chargement 3D (`SignatureLoader.tsx`) expliquée pas à pas
 
-À l'ouverture du portfolio, une **scène d'intro sur fond noir pur** (`#050508`) s'affiche en **une seule passe fluide** pendant environ **4,2 secondes** au total (`src/components/SignatureLoader.tsx`), pendant que tes données Firestore/Supabase se chargent **en arrière-plan** (`src/App.tsx`).
+À l'ouverture du portfolio, une **scène d'intro sur fond noir pur** (`#050508`) s'affiche en **une seule passe fluide** pendant **4,0 secondes** au total (`src/components/SignatureLoader.tsx`), pendant que tes données Firestore/Supabase se chargent **en arrière-plan** (`src/App.tsx`).
 
 ### Comment fonctionne l'animation (chute, rebond, écriture pixelisée & ouverture) ?
 1. **Chute du stylo 3D fin depuis le haut de l'écran + 3 rebonds :**
@@ -326,14 +326,14 @@ Par sécurité, Firebase bloque la connexion Google sur les domaines inconnus (`
    - Toute la trajectoire et la détection `prefers-reduced-motion` sont figées dans `useMemo` + `React.memo` pour ne **jamais se rejouer deux fois**.
 2. **Typographie technologique pixelisée à grains dégradés (`Pixelify Sans`) :**
    - Le texte *« Le Pionnier Digital. »* utilise la police **`.font-pixel`** (`Pixelify Sans`, importée dans `index.html`) avec un dégradé **blanc → violet → or** découpé par une micro-trame de **grains de pixels de 3px** (`radial-gradient(#050508 1px, transparent 1px)`).
-   - Le stylo écrit rapidement en **une seule passe**, puis laisse un temps net de lecture sur la signature achevée.
+   - Le stylo écrit rapidement en **une seule passe** (`~1,35 s`), puis laisse un temps net de lecture sur la signature achevée.
 3. **Disparition discrète vers le haut pour révéler le site :**
    - Une fois la signature terminée, l'écran s'élève légèrement vers le haut en fondu discret (`exit={{ y: '-22%', opacity: 0 }}`) pour dévoiler la page d'accueil sans coupure brutale.
    - **Accès direct `/admin`** : l'intro est automatiquement sautée sur l'administration, et le bouton discret **« Passer »** permet d'entrer tout de suite.
 
 ### Comment personnaliser l'animation ?
 Dans `src/components/SignatureLoader.tsx` :
-- **Durée totale avant l'ouverture :** lignes 8–9 (`ANIM_DURATION_S = 3.35` et `TOTAL_DURATION_MS = 3800`).
+- **Durée totale avant l'ouverture :** lignes 8–9 (`ANIM_DURATION_S = 3.1` et `TOTAL_DURATION_MS = 3650`).
 - **Texte signé :** lignes 220 (`Le Pionnier Digital.`) et 354 (`Carlos Kouye`).
 
 ---
