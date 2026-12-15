@@ -318,7 +318,7 @@ Par sécurité, Firebase bloque la connexion Google sur les domaines inconnus (`
 
 ## 11. L'animation de chargement 3D (`SignatureLoader.tsx`) expliquée pas à pas
 
-À l'ouverture du portfolio, une **scène d'intro sur fond noir pur** (`#050508`) s'affiche en **une seule passe fluide** pendant **3,8 secondes** au total (`src/components/SignatureLoader.tsx`), pendant que tes données Firestore/Supabase se chargent **en arrière-plan** (`src/App.tsx`).
+À l'ouverture du portfolio, une **scène d'intro sur fond noir pur** (`#050508`) s'affiche en **une seule passe fluide** pendant **3,4 secondes** au total (`src/components/SignatureLoader.tsx`), pendant que tes données Firestore/Supabase se chargent **en arrière-plan** (`src/App.tsx`).
 
 ### Comment fonctionne l'animation (chute, rebond, écriture pixelisée & ouverture) ?
 1. **Chute du stylo 3D fin depuis le haut de l'écran + 3 rebonds :**
@@ -326,15 +326,15 @@ Par sécurité, Firebase bloque la connexion Google sur les domaines inconnus (`
    - Toute la trajectoire et la détection `prefers-reduced-motion` sont figées dans `useMemo` + `React.memo` pour ne **jamais se rejouer deux fois**.
 2. **Typographie technologique pixelisée à grains dégradés (`Pixelify Sans`) :**
    - Le texte *« Le Pionnier Digital. »* utilise la police **`.font-pixel`** (`Pixelify Sans`, importée dans `index.html`) avec un dégradé **blanc → violet → or** découpé par une micro-trame de **grains de pixels de 3px** (`radial-gradient(#050508 1px, transparent 1px)`).
-   - Le stylo écrit rapidement en **une seule passe** (`~1,25 s`) pendant que `Carlos Kouye` apparaît doucement dessous dès le début de l'écriture.
-3. **Disparition discrète, rapide et propre vers la page d'accueil :**
-   - Après une courte pause (`~0,6 s`), le texte de l'intro s'efface en `0,16 s` juste avant le fondu du fond noir (`exit={{ y: -16, opacity: 0 }}` en `0,35 s`) : les deux couches ne se superposent jamais visuellement et l'accès au site est instantané.
+   - Le masque `clipPath` et la ligne dorée utilisent des animations continues monotones (`delay: 0.95s`, `duration: 1.4s`) synchronisées avec la course du stylo — l'écriture ne s'efface ni ne réapparaît jamais.
+3. **Fermeture immédiate et ultra-discrète dès que le stylo termine :**
+   - Dès que le stylo finit de tracer le point final et s'élève, tout l'écran noir s'évapore d'un seul bloc en fondu soyeux (`exit={{ opacity: 0, scale: 1.015 }}`) sans aucun bord ni coupure pour ouvrir aussitôt la page d'accueil.
    - **Accès direct `/admin`** : l'intro est automatiquement sautée sur l'administration, et le bouton discret **« Passer »** permet d'entrer tout de suite.
 
 ### Comment personnaliser l'animation ?
 Dans `src/components/SignatureLoader.tsx` :
-- **Durée totale avant l'ouverture :** lignes 8–9 (`ANIM_DURATION_S = 2.8` et `TOTAL_DURATION_MS = 3450`).
-- **Texte signé :** lignes 293 (`Le Pionnier Digital.`) et 459 (`Carlos Kouye`).
+- **Durée totale avant l'ouverture :** lignes 8–9 (`ANIM_DURATION_S = 2.8` et `TOTAL_DURATION_MS = 3050`).
+- **Texte signé :** lignes 269 (`Le Pionnier Digital.`) et 428 (`Carlos Kouye`).
 
 ---
 

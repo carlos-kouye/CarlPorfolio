@@ -6,8 +6,9 @@ interface SignatureLoaderProps {
 }
 
 const ANIM_DURATION_S = 2.8;
-const TOTAL_DURATION_MS = 3450;
+const TOTAL_DURATION_MS = 3050;
 
+// Exact 20 normalized timestamps ending strictly at 1
 const KEY_TIMES = [
   0,
   0.1,
@@ -17,17 +18,17 @@ const KEY_TIMES = [
   0.28,
   0.305,
   0.34,
-  0.386,
-  0.432,
-  0.478,
-  0.524,
-  0.57,
-  0.616,
-  0.662,
-  0.708,
-  0.754,
-  0.8,
-  0.9,
+  0.39,
+  0.44,
+  0.49,
+  0.54,
+  0.59,
+  0.64,
+  0.69,
+  0.74,
+  0.79,
+  0.84,
+  0.92,
   1,
 ];
 
@@ -116,7 +117,7 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
-  // Freeze geometry once on mount so parent re-renders NEVER restart or double-play keyframes
+  // Freeze geometry once on mount so parent re-renders never restart animations
   const trajectory = useMemo(() => {
     const w = typeof window !== 'undefined' ? window.innerWidth : 1024;
     const h = typeof window !== 'undefined' ? window.innerHeight : 800;
@@ -173,7 +174,7 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
   }, []);
 
   useEffect(() => {
-    const durationMs = prefersReducedMotion ? 700 : TOTAL_DURATION_MS;
+    const durationMs = prefersReducedMotion ? 650 : TOTAL_DURATION_MS;
     const timer = window.setTimeout(() => {
       onCompleteRef.current();
     }, durationMs);
@@ -185,18 +186,15 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
   return (
     <motion.div
       key="signature-loader"
-      initial={{ y: 0, opacity: 1 }}
-      exit={{ y: -16, opacity: 0 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 1.015, pointerEvents: 'none' }}
+      transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050508] text-white overflow-hidden select-none"
       aria-label="Chargement de Carlos Kouye — Le Pionnier Digital"
       role="status"
     >
-      {/* Clean black studio stage — exits cleanly before backdrop clears to prevent double-text ghosting */}
-      <motion.div
-        exit={{ opacity: 0, y: -10, transition: { duration: 0.16, ease: 'easeOut' } }}
-        className="relative flex flex-col items-center justify-center px-4 [perspective:1200px]"
-      >
+      {/* Pure black studio stage — single atomic exit on parent, zero inner re-animations */}
+      <div className="relative flex flex-col items-center justify-center px-4 [perspective:1200px]">
         <div className="relative inline-block text-center">
           {/* Dynamic floor shadow tracking height & horizontal write */}
           {!prefersReducedMotion && (
@@ -216,76 +214,43 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
             />
           )}
 
-          {/* Sharp impact ripples on black surface */}
+          {/* Sharp impact ripples on black surface (clean 2-step tweens ending at 1) */}
           {!prefersReducedMotion && (
             <>
               <motion.div
                 aria-hidden="true"
                 initial={{ scale: 0.2, opacity: 0 }}
-                animate={{
-                  scale: [0.2, 0.2, 1.7, 2],
-                  opacity: [0, 0.75, 0.3, 0],
-                }}
-                transition={{
-                  duration: ANIM_DURATION_S,
-                  times: [0, 0.11, 0.16, 0.21],
-                  ease: 'easeOut',
-                }}
+                animate={{ scale: [0.2, 1.9], opacity: [0.75, 0] }}
+                transition={{ delay: 0.28, duration: 0.32, times: [0, 1], ease: 'easeOut' }}
                 className="pointer-events-none absolute left-1/2 top-[76%] -ml-5 -mt-1.5 w-10 h-3 rounded-full border border-[#a78bfa]/70"
               />
               <motion.div
                 aria-hidden="true"
                 initial={{ scale: 0.2, opacity: 0 }}
-                animate={{
-                  scale: [0.2, 0.2, 1.3, 1.55],
-                  opacity: [0, 0.65, 0.25, 0],
-                }}
-                transition={{
-                  duration: ANIM_DURATION_S,
-                  times: [0, 0.22, 0.26, 0.295],
-                  ease: 'easeOut',
-                }}
+                animate={{ scale: [0.2, 1.5], opacity: [0.65, 0] }}
+                transition={{ delay: 0.58, duration: 0.28, times: [0, 1], ease: 'easeOut' }}
                 className="pointer-events-none absolute left-1/2 top-[76%] -ml-4 -mt-1.5 w-8 h-2.5 rounded-full border border-[#f5b042]/75"
               />
               <motion.div
                 aria-hidden="true"
                 style={{ left: `calc(50% + ${halfW}px)` }}
                 initial={{ scale: 0.2, opacity: 0 }}
-                animate={{
-                  scale: [0.2, 0.2, 1.5, 1.9],
-                  opacity: [0, 0.85, 0.3, 0],
-                }}
-                transition={{
-                  duration: ANIM_DURATION_S,
-                  times: [0, 0.8, 0.86, 0.92],
-                  ease: 'easeOut',
-                }}
+                animate={{ scale: [0.2, 1.8], opacity: [0.85, 0] }}
+                transition={{ delay: 2.35, duration: 0.3, times: [0, 1], ease: 'easeOut' }}
                 className="pointer-events-none absolute top-[72%] -ml-3 -mt-3 w-6 h-6 rounded-full border border-[#f5b042]/80"
               />
             </>
           )}
 
-          {/* Tech Pixel Gradient Typography with visible 3px pixel grain on pure black */}
+          {/* Tech Pixel Gradient Typography: pure monotonic tween (never reverses or replays) */}
           <motion.div
-            initial={
-              prefersReducedMotion
-                ? { clipPath: 'inset(0 0% 0 0)', opacity: 1 }
-                : { clipPath: 'inset(0 100% 0 0)', opacity: 1 }
-            }
-            animate={
-              prefersReducedMotion
-                ? { clipPath: 'inset(0 0% 0 0)', opacity: 1 }
-                : {
-                    clipPath: [
-                      'inset(0 100% 0 0)',
-                      'inset(0 100% 0 0)',
-                      'inset(0 0% 0 0)',
-                    ],
-                  }
-            }
+            initial={{
+              clipPath: prefersReducedMotion ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)',
+            }}
+            animate={{ clipPath: 'inset(0 0% 0 0)' }}
             transition={{
-              duration: prefersReducedMotion ? 0.25 : ANIM_DURATION_S,
-              times: prefersReducedMotion ? undefined : [0, 0.34, 0.8],
+              delay: prefersReducedMotion ? 0 : 0.95,
+              duration: prefersReducedMotion ? 0.2 : 1.4,
               ease: 'linear',
             }}
             className="relative inline-block px-1"
@@ -293,31 +258,29 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
             <p className="font-pixel font-bold text-[24px] min-[390px]:text-[28px] sm:text-[42px] leading-[1.18] tracking-[0.03em] whitespace-nowrap bg-gradient-to-r from-white via-[#c4b5fd] via-60% to-[#f5b042] bg-clip-text text-transparent drop-shadow-[0_0_14px_rgba(167,139,250,0.28)]">
               Le Pionnier Digital.
             </p>
-            {/* Visible pixel-dot grain overlay cutting the gradient into crisp glowing tech grains */}
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(#050508_1px,transparent_1px)] [background-size:3px_3px] opacity-85"
             />
           </motion.div>
 
-          {/* Synchronized single-pass pixel-gradient underline */}
+          {/* Synchronized single-pass underline (monotonic tween) */}
           <motion.div
             aria-hidden="true"
-            initial={{ scaleX: prefersReducedMotion ? 1 : 0, opacity: prefersReducedMotion ? 1 : 0 }}
-            animate={
-              prefersReducedMotion
-                ? { scaleX: 1, opacity: 1 }
-                : { scaleX: [0, 0, 1], opacity: [0, 1, 1] }
-            }
+            initial={{
+              scaleX: prefersReducedMotion ? 1 : 0,
+              opacity: prefersReducedMotion ? 1 : 0,
+            }}
+            animate={{ scaleX: 1, opacity: 1 }}
             transition={{
               scaleX: {
-                duration: prefersReducedMotion ? 0.15 : ANIM_DURATION_S,
-                times: prefersReducedMotion ? undefined : [0, 0.34, 0.8],
+                delay: prefersReducedMotion ? 0 : 0.95,
+                duration: prefersReducedMotion ? 0.15 : 1.4,
                 ease: 'linear',
               },
               opacity: {
-                duration: prefersReducedMotion ? 0.15 : ANIM_DURATION_S,
-                times: prefersReducedMotion ? undefined : [0, 0.339, 0.35],
+                delay: prefersReducedMotion ? 0 : 0.94,
+                duration: 0.08,
               },
             }}
             style={{ transformOrigin: 'left center' }}
@@ -345,17 +308,18 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
               }}
               className="pointer-events-none absolute left-1/2 top-[72%] z-30 [transform-style:preserve-3d]"
             >
-              {/* Tiny golden ink pixel spark at nib point during single-pass write */}
+              {/* Tiny golden ink pixel spark at nib point during writing */}
               <motion.span
                 aria-hidden="true"
                 initial={{ opacity: 0, scale: 0.4 }}
                 animate={{
-                  opacity: [0, 0, 1, 1, 0],
-                  scale: [0.4, 0.4, 1.1, 0.95, 0.3],
+                  opacity: [0, 1, 1, 0],
+                  scale: [0.4, 1.1, 0.95, 0.3],
                 }}
                 transition={{
-                  duration: ANIM_DURATION_S,
-                  times: [0, 0.335, 0.35, 0.8, 0.83],
+                  delay: 0.95,
+                  duration: 1.42,
+                  times: [0, 0.05, 0.95, 1],
                   ease: 'linear',
                 }}
                 className="pointer-events-none absolute -left-[2.5px] -top-[2.5px] w-[5px] h-[5px] bg-[#f5b042] shadow-[0_0_10px_2px_rgba(245,176,66,0.9)]"
@@ -448,20 +412,20 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
           )}
         </div>
 
-        {/* Name revealed smoothly during the writing pass (never pops up after completion) */}
+        {/* Name revealed smoothly during the writing pass */}
         <motion.p
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
-            duration: 0.32,
-            delay: prefersReducedMotion ? 0.05 : 1.15,
+            duration: 0.3,
+            delay: prefersReducedMotion ? 0.05 : 1.05,
             ease: [0.22, 1, 0.36, 1],
           }}
           className="font-mono-nums text-[11px] sm:text-xs font-medium uppercase tracking-[0.28em] text-[#9ca3af] mt-4"
         >
           Carlos Kouye
         </motion.p>
-      </motion.div>
+      </div>
 
       {/* Discreet skip button */}
       <button
