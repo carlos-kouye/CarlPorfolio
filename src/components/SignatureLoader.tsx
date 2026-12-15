@@ -5,8 +5,8 @@ interface SignatureLoaderProps {
   onComplete: () => void;
 }
 
-const ANIM_DURATION_S = 3.1;
-const TOTAL_DURATION_MS = 3650;
+const ANIM_DURATION_S = 2.85;
+const TOTAL_DURATION_MS = 3400;
 
 const KEY_TIMES = [
   0,
@@ -186,8 +186,8 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
     <motion.div
       key="signature-loader"
       initial={{ y: 0, opacity: 1 }}
-      exit={{ y: '-22%', opacity: 0 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      exit={{ y: '-100%', opacity: 1 }}
+      transition={{ duration: 0.45, ease: [0.65, 0, 0.35, 1] }}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050508] text-white overflow-hidden select-none"
       aria-label="Chargement de Carlos Kouye — Le Pionnier Digital"
       role="status"
@@ -445,13 +445,13 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
           )}
         </div>
 
-        {/* Clean name below */}
+        {/* Name revealed smoothly during the writing pass (never pops up after completion) */}
         <motion.p
-          initial={{ opacity: 0, y: 6 }}
+          initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
-            duration: 0.3,
-            delay: prefersReducedMotion ? 0.1 : 2.35,
+            duration: 0.35,
+            delay: prefersReducedMotion ? 0.05 : 1.45,
             ease: [0.22, 1, 0.36, 1],
           }}
           className="font-mono-nums text-[11px] sm:text-xs font-medium uppercase tracking-[0.28em] text-[#9ca3af] mt-4"
