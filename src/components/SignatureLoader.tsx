@@ -5,8 +5,8 @@ interface SignatureLoaderProps {
   onComplete: () => void;
 }
 
-const ANIM_DURATION_S = 2.85;
-const TOTAL_DURATION_MS = 3400;
+const ANIM_DURATION_S = 2.8;
+const TOTAL_DURATION_MS = 3450;
 
 const KEY_TIMES = [
   0,
@@ -17,17 +17,17 @@ const KEY_TIMES = [
   0.28,
   0.305,
   0.34,
-  0.384,
-  0.428,
-  0.472,
-  0.516,
-  0.56,
-  0.604,
-  0.648,
-  0.692,
-  0.736,
-  0.78,
-  0.89,
+  0.386,
+  0.432,
+  0.478,
+  0.524,
+  0.57,
+  0.616,
+  0.662,
+  0.708,
+  0.754,
+  0.8,
+  0.9,
   1,
 ];
 
@@ -186,14 +186,17 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
     <motion.div
       key="signature-loader"
       initial={{ y: 0, opacity: 1 }}
-      exit={{ y: '-100%', opacity: 1 }}
-      transition={{ duration: 0.45, ease: [0.65, 0, 0.35, 1] }}
+      exit={{ y: -16, opacity: 0 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050508] text-white overflow-hidden select-none"
       aria-label="Chargement de Carlos Kouye — Le Pionnier Digital"
       role="status"
     >
-      {/* Clean black studio stage — zero cards or ambient blur blobs */}
-      <div className="relative flex flex-col items-center justify-center px-4 [perspective:1200px]">
+      {/* Clean black studio stage — exits cleanly before backdrop clears to prevent double-text ghosting */}
+      <motion.div
+        exit={{ opacity: 0, y: -10, transition: { duration: 0.16, ease: 'easeOut' } }}
+        className="relative flex flex-col items-center justify-center px-4 [perspective:1200px]"
+      >
         <div className="relative inline-block text-center">
           {/* Dynamic floor shadow tracking height & horizontal write */}
           {!prefersReducedMotion && (
@@ -254,7 +257,7 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
                 }}
                 transition={{
                   duration: ANIM_DURATION_S,
-                  times: [0, 0.78, 0.84, 0.9],
+                  times: [0, 0.8, 0.86, 0.92],
                   ease: 'easeOut',
                 }}
                 className="pointer-events-none absolute top-[72%] -ml-3 -mt-3 w-6 h-6 rounded-full border border-[#f5b042]/80"
@@ -282,7 +285,7 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
             }
             transition={{
               duration: prefersReducedMotion ? 0.25 : ANIM_DURATION_S,
-              times: prefersReducedMotion ? undefined : [0, 0.34, 0.78],
+              times: prefersReducedMotion ? undefined : [0, 0.34, 0.8],
               ease: 'linear',
             }}
             className="relative inline-block px-1"
@@ -309,7 +312,7 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
             transition={{
               scaleX: {
                 duration: prefersReducedMotion ? 0.15 : ANIM_DURATION_S,
-                times: prefersReducedMotion ? undefined : [0, 0.34, 0.78],
+                times: prefersReducedMotion ? undefined : [0, 0.34, 0.8],
                 ease: 'linear',
               },
               opacity: {
@@ -352,7 +355,7 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
                 }}
                 transition={{
                   duration: ANIM_DURATION_S,
-                  times: [0, 0.335, 0.35, 0.78, 0.81],
+                  times: [0, 0.335, 0.35, 0.8, 0.83],
                   ease: 'linear',
                 }}
                 className="pointer-events-none absolute -left-[2.5px] -top-[2.5px] w-[5px] h-[5px] bg-[#f5b042] shadow-[0_0_10px_2px_rgba(245,176,66,0.9)]"
@@ -450,15 +453,15 @@ function SignatureLoaderInner({ onComplete }: SignatureLoaderProps) {
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
-            duration: 0.35,
-            delay: prefersReducedMotion ? 0.05 : 1.45,
+            duration: 0.32,
+            delay: prefersReducedMotion ? 0.05 : 1.15,
             ease: [0.22, 1, 0.36, 1],
           }}
           className="font-mono-nums text-[11px] sm:text-xs font-medium uppercase tracking-[0.28em] text-[#9ca3af] mt-4"
         >
           Carlos Kouye
         </motion.p>
-      </div>
+      </motion.div>
 
       {/* Discreet skip button */}
       <button
